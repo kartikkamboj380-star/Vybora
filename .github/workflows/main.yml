@@ -77,10 +77,12 @@ jobs:
 
       - name: Create signing key for the release APK
         run: |
+          # PKCS12 keystores use one password for both the store and its key;
+          # keytool ignores -keypass when it differs from -storepass.
           keytool -genkeypair -noprompt \
             -keystore keystore.jks \
             -storepass vyborastore \
-            -keypass vyborakey \
+            -keypass vyborastore \
             -alias vybora \
             -dname "CN=Vybora,O=Vybora,C=IN" \
             -keyalg RSA \
@@ -88,7 +90,7 @@ jobs:
             -validity 10000
           echo "STORE_PASSWORD=vyborastore" >> "$GITHUB_ENV"
           echo "KEY_ALIAS=vybora" >> "$GITHUB_ENV"
-          echo "KEY_PASSWORD=vyborakey" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=vyborastore" >> "$GITHUB_ENV"
 
       - name: Build lightweight arm release APK (R8 minified)
         run: |
