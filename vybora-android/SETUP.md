@@ -80,7 +80,10 @@ Echo Music builds as a **GMS** variant with Cast and Firebase support.
 # Debug build
 ./gradlew assembleUniversalGmsDebug
 
-# Release build (requires signing configuration)
+# Lightweight release build for real devices (arm64-v8a + armeabi-v7a, R8 minified)
+./gradlew assembleArmGmsRelease
+
+# Universal release build, all ABIs including emulators (larger APK)
 ./gradlew assembleUniversalGmsRelease
 ```
 

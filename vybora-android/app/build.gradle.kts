@@ -92,6 +92,13 @@ android {
       dimension = "abi"
       buildConfigField("String", "ARCHITECTURE", "\"universal\"")
     }
+    // Ships only real-world device ABIs (arm64-v8a + armeabi-v7a). Emulator ABIs (x86, x86_64)
+    // are excluded to keep the distributed APK small; build the "universal" flavor for emulators.
+    create("arm") {
+      dimension = "abi"
+      buildConfigField("String", "ARCHITECTURE", "\"arm\"")
+      ndk { abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a")) }
+    }
     create("arm64") {
       dimension = "abi"
       buildConfigField("String", "ARCHITECTURE", "\"arm64\"")
@@ -195,8 +202,6 @@ android {
   packaging {
     jniLibs {
       useLegacyPackaging = true
-      keepDebugSymbols +=
-        listOf("**/libandroidx.graphics.path.so", "**/libdatastore_shared_counter.so")
     }
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -285,15 +290,12 @@ dependencies {
   implementation(libs.media3.hls)
   implementation(libs.media3.ui)
   implementation(libs.media3.okhttp)
-  implementation(libs.media3.cronet)
-  implementation("com.google.android.gms:play-services-cronet:18.0.1")
 
   // Google Cast - only included in GMS flavor (not available in F-Droid/FOSS builds)
   "gmsImplementation"(libs.mediarouter)
   "gmsImplementation"(libs.cast.framework)
 
   implementation(libs.room.runtime)
-  implementation(libs.kuromoji.ipadic)
   implementation(libs.tinypinyin)
 
   implementation(libs.room.ktx)
@@ -342,7 +344,6 @@ dependencies {
   implementation(libs.androidx.core.splashscreen)
   implementation(libs.ffmpeg.kit.audio)
   implementation("io.github.dokar3:quickjs-kt-android:1.0.14")
-  implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

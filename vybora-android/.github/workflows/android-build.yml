@@ -44,7 +44,7 @@ jobs:
       run: |
         echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
 
-    - name: Build Release APK
+    - name: Build Release APKs
       if: ${{ env.KEYSTORE_BASE64 != '' }}
       env:
         KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -53,27 +53,32 @@ jobs:
         STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
       run: |
         chmod +x gradlew
-        ./gradlew assembleUniversalGmsRelease
+        ./gradlew assembleArmGmsRelease assembleArmFossRelease
 
-    - name: Build Debug APK (fork PR fallback without signing)
+    - name: Build Release APKs (fork PR fallback, self-generated keystore)
       if: ${{ env.KEYSTORE_BASE64 == '' }}
-      env:
-        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       run: |
-        mkdir -p "$HOME/.android"
         keytool -genkeypair \
-          -keystore "$HOME/.android/debug.keystore" \
-          -storepass android \
-          -alias androiddebugkey \
-          -keypass android \
-          -dname "CN=Android Debug,O=Android,C=US" \
+          -keystore keystore.jks \
+          -storepass vyborastore \
+          -alias vybora \
+          -keypass vyborakey \
+          -dname "CN=Vybora,O=Vybora,C=IN" \
           -keyalg RSA \
           -validity 10000
         chmod +x gradlew
-        ./gradlew assembleUniversalFossDebug
+        STORE_PASSWORD=vyborastore \
+        KEY_ALIAS=vybora \
+        KEY_PASSWORD=vyborakey \
+        ./gradlew assembleArmGmsRelease assembleArmFossRelease
 
-    - name: Upload Universal APK
+    - name: Report APK Sizes
+      run: |
+        echo "Release APK sizes (target: < 40 MB):"
+        find app/build/outputs/apk -name "*.apk" -exec du -h {} \;
+
+    - name: Upload Release APKs
       uses: actions/upload-artifact@v7
       with:
-        name: Echo-Music-Universal-APK
+        name: Vybora-Release-APKs
         path: app/build/outputs/apk/**/*.apk

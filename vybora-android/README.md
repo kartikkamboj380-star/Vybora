@@ -265,12 +265,12 @@ Download the latest pre-compiled APK from the [Releases Page](https://github.com
    Firebase is required for analytics and crash reporting. See the instructions in [SETUP.md](SETUP.md#3-configure-firebase-optional) for adding your `google-services.json`.
 
 4. **Build the Application**
-   To build the Universal Debug variant:
+   To build the lightweight release APK for real devices (arm64-v8a + armeabi-v7a):
    ```bash
-   ./gradlew assembleUniversalGmsDebug
+   ./gradlew assembleArmGmsRelease
    ```
 
-   _(For optimized ARM64 builds, release builds, or other options, refer to [SETUP.md](SETUP.md))_
+   _(For emulator builds (`assembleUniversalGmsDebug`) or other options, refer to [SETUP.md](SETUP.md))_
 
 </details>
 

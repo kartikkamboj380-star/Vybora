@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build universal GMS APK
+    name: Build lightweight arm release APK
     runs-on: ubuntu-24.04
     timeout-minutes: 90
 
@@ -75,24 +75,24 @@ jobs:
             "cmake;3.22.1" 2>&1 | tee sdk.log
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 
-      - name: Create debug signing key
+      - name: Create signing key for the release APK
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -noprompt \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android \
-              -keypass android \
-              -alias androiddebugkey \
-              -dname "CN=Vybora Debug,O=Vybora,C=IN" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000
-          fi
+          keytool -genkeypair -noprompt \
+            -keystore keystore.jks \
+            -storepass vyborastore \
+            -keypass vyborakey \
+            -alias vybora \
+            -dname "CN=Vybora,O=Vybora,C=IN" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+          echo "STORE_PASSWORD=vyborastore" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=vybora" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=vyborakey" >> "$GITHUB_ENV"
 
-      - name: Build universal GMS debug APK
+      - name: Build lightweight arm release APK (R8 minified)
         run: |
-          ./gradlew :app:assembleUniversalGmsDebug \
+          ./gradlew :app:assembleArmGmsRelease \
             --no-daemon \
             --stacktrace \
             --console=plain \
@@ -102,31 +102,34 @@ jobs:
 
       - name: Prepare and verify Vybora APK
         run: |
-          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*debug*.apk' | sort)
+          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*release*.apk' | sort)
           if [ "${#apks[@]}" -ne 1 ]; then
-            echo "::error::Expected one universal debug APK, found ${#apks[@]}."
+            echo "::error::Expected one arm release APK, found ${#apks[@]}."
             exit 1
           fi
           mkdir -p "$GITHUB_WORKSPACE/apk"
-          cp "${apks[0]}" "$GITHUB_WORKSPACE/apk/Vybora-debug.apk"
+          cp "${apks[0]}" "$GITHUB_WORKSPACE/apk/Vybora-release.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose \
-            "$GITHUB_WORKSPACE/apk/Vybora-debug.apk"
+            "$GITHUB_WORKSPACE/apk/Vybora-release.apk"
           cd "$GITHUB_WORKSPACE/apk"
-          sha256sum Vybora-debug.apk > Vybora-debug.apk.sha256
-          printf '### Vybora APK ready\n\nDownload **Vybora-APK** from this run’s Artifacts.\n\nThis is a debug-signed universal GMS APK for testing, not a Play Store release.\n' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum Vybora-release.apk > Vybora-release.apk.sha256
+          size_mb=$(( $(stat -c%s Vybora-release.apk) / 1024 / 1024 ))
+          printf '### Vybora APK ready\n\nDownload **Vybora-APK** from this run’s Artifacts.\n\nThis is a R8-minified, signed release APK for real devices (arm64-v8a + armeabi-v7a). Size: **%s MB** (target: under 40 MB).\n' "$size_mb" >> "$GITHUB_STEP_SUMMARY"
 
       # Proves the APK that gets released really carries the music video and the lite caches,
-      # rather than being a build of some older source.
+      # rather than being a build of some older source. Resource names survive R8, so the
+      # aapt2 resource table is used instead of dex class names.
       - name: Check the APK carries the music video and lite caches
         run: |
           set -euo pipefail
-          apk="$GITHUB_WORKSPACE/apk/Vybora-debug.apk"
+          apk="$GITHUB_WORKSPACE/apk/Vybora-release.apk"
           work="$RUNNER_TEMP/vybora-check"
           rm -rf "$work"
           mkdir -p "$work"
 
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" > "$work/badging.txt"
           sed -n '1,6p' "$work/badging.txt"
+          grep -E 'native-code: |locales: ' "$work/badging.txt" || true
 
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump resources "$apk" > "$work/resources.txt"
           for marker in ic_music_video network_security_config; do
@@ -137,25 +140,18 @@ jobs:
             echo "The APK carries the $marker resource."
           done
 
-          # The classes are compiled into the dex, so their names are in there. Kotlin gives a
-          # top-level function a `Kt` class of its own, so the suffix is left open.
-          mkdir -p "$work/dex"
-          unzip -q -o "$apk" 'classes*.dex' -d "$work/dex"
-          grep -a -h -oE '(MusicVideoBackground|MusicVideoResolver|CacheGovernor)[A-Za-z0-9_$]*' \
-            "$work"/dex/classes*.dex | sort -u > "$work/feature-markers.txt" || true
+          printf '### The APK carries the music video and the lite caches.\n' >> "$GITHUB_STEP_SUMMARY"
 
-          cat "$work/feature-markers.txt"
-
-          for feature in MusicVideoBackground MusicVideoResolver CacheGovernor; do
-            if ! grep -q "$feature" "$work/feature-markers.txt"; then
-              echo "::error::The APK does not contain $feature."
-              exit 1
-            fi
-          done
-
-          cp "$work/feature-markers.txt" "$GITHUB_WORKSPACE/apk/feature-markers.txt"
-          printf '### The APK carries the music video and the lite caches.\n\n%s\n' \
-            "$(cat "$work/feature-markers.txt")" >> "$GITHUB_STEP_SUMMARY"
+      # The user-facing requirement: the distributed APK stays under 40 MB.
+      - name: Enforce the 40 MB size budget
+        run: |
+          apk="$GITHUB_WORKSPACE/apk/Vybora-release.apk"
+          size_mb=$(( $(stat -c%s "$apk") / 1024 / 1024 ))
+          if [ "$size_mb" -ge 40 ]; then
+            echo "::error::APK is ${size_mb} MB, over the 40 MB budget. Trim dependencies or resources."
+            exit 1
+          fi
+          echo "APK is ${size_mb} MB — inside the 40 MB budget."
 
       - name: Upload Vybora APK
         uses: actions/upload-artifact@v7.0.2
@@ -262,10 +258,11 @@ jobs:
           lines += [
               "### 📦 About this build",
               "",
-              "This is the **universal GMS debug APK** built by GitHub Actions. It is signed with a",
-              "disposable debug key, so it is meant for testing and sideloading, **not** for the Play",
-              "Store. Uninstall any previous CI debug build before installing, because a new debug key",
-              "means a different signature.",
+              "This is the **lightweight arm release APK** built by GitHub Actions: R8-minified,",
+              "resource-shrunk and signed with a self-generated release key. It ships only the",
+              "real-device ABIs (arm64-v8a + armeabi-v7a), which keeps the APK under the 40 MB",
+              "budget. Because each CI run generates a new signing key, uninstall any previous",
+              "CI build before installing a new one.",
               "",
               "A `SHA-256` checksum for the APK is attached alongside it.",
               "",
@@ -274,7 +271,7 @@ jobs:
               "```bash",
               "git clone https://github.com/kartikkamboj380-star/Vybora",
               "cd Vybora/vybora-android",
-              "./gradlew assembleUniversalGmsDebug",
+              "./gradlew assembleArmGmsRelease",
               "```",
               "",
           ]
@@ -290,11 +287,11 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/apk"
-          sha256sum -c Vybora-debug.apk.sha256
+          sha256sum -c Vybora-release.apk.sha256
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists; replacing its assets."
             gh release upload "$RELEASE_TAG" \
-              Vybora-debug.apk Vybora-debug.apk.sha256 --clobber
+              Vybora-release.apk Vybora-release.apk.sha256 --clobber
             gh release edit "$RELEASE_TAG" \
               --title "Vybora $RELEASE_TAG" \
               --notes-file "$GITHUB_WORKSPACE/release-notes.md"
@@ -304,7 +301,7 @@ jobs:
               --title "Vybora $RELEASE_TAG" \
               --notes-file "$GITHUB_WORKSPACE/release-notes.md" \
               --latest \
-              Vybora-debug.apk Vybora-debug.apk.sha256
+              Vybora-release.apk Vybora-release.apk.sha256
           fi
 
       - name: Summarise the release

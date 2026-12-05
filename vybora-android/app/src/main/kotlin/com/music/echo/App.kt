@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.widget.Toast
 import androidx.datastore.preferences.core.edit
@@ -15,6 +16,7 @@ import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
 import coil3.request.allowHardware
+import coil3.request.bitmapConfig
 import coil3.request.crossfade
 import com.music.innertube.YouTube
 import com.music.innertube.models.IpVersion
@@ -339,6 +341,11 @@ class App : Application(), SingletonImageLoader.Factory {
       .apply {
         crossfade(true)
         allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+        // On Android 8.x there are no hardware bitmaps; RGB_565 halves the RAM every
+        // decoded thumbnail takes (album art has no transparency, so 565 is fine).
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+          bitmapConfig(Bitmap.Config.RGB_565)
+        }
         components { add(YouTubeThumbnailFallbackInterceptor()) }
 
         // A tenth of the heap: the app shows many thumbnails at once, and a quarter of the heap
