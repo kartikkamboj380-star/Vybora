@@ -28,10 +28,10 @@ property of the dependency graph, not a promise.
 
 ## Screens
 
-**No device screenshots are checked in yet.** The root [README](../README.md) shows clearly-labelled
-**concept artwork** (Home, Now Playing, Library, Playlist) instead of inventing screenshots that were
-never captured; each frame carries a visible CONCEPT ARTWORK badge. Capture real screens from a
-release build when you have a device or emulator:
+**Real device captures** of Home, Now Playing, Library and Playlist are shown in the root
+[README](../README.md) — genuine screenshots from a phone, presented in framed presentation images
+with a REAL DEVICE CAPTURE badge. Capture your own from a release build when you have a device or
+emulator:
 
 ```bash
 adb exec-out screencap -p > screens/home.png
