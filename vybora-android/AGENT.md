@@ -1,4 +1,4 @@
-# AGENT.md - Echo Music
+# AGENT.md - Vybora
 
 Context file for AI agents (Antigravity, Claude Code, etc.) working in this repo.
 Keep this file up to date as the project evolves — it's the fastest way to give
@@ -73,7 +73,7 @@ All UI work — new screens, new components, and edits to existing ones —
 applying standard Material Design 3 guidelines or Material You.
 
 We maintain a dedicated **[DESIGN.md](DESIGN.md)** file which serves as the central
-hub for all design decisions, component usage, and style choices in the Echo Music codebase.
+hub for all design decisions, component usage, and style choices in the Vybora codebase.
 
 **Key Requirements:**
 - **Clean and Minimal:** Emphasize the Nothing OS 5.0 aesthetic. Focus on high-contrast, typography-driven layouts, monochrome or minimal color palettes, and distinct geometry.
@@ -104,7 +104,7 @@ If a new feature needs a UI pattern not covered in `DESIGN.md`, create a minimal
 
 ## What this app is
 
-Echo Music is a native **Android** music streaming client (Kotlin + Jetpack
+Vybora is a native **Android** music streaming client (Kotlin + Jetpack
 Compose) that streams from YouTube Music's catalog ad-free, and layers on
 offline downloads, real-time synced lyrics, music recognition ("Echo Find"),
 podcasts, local media playback, Spotify import, "Listen Together" (synced
@@ -405,3 +405,25 @@ The now-playing screen can play the song's music video behind the player while t
 - **Lifecycle:** the picture stops with the screen (`ON_STOP` pauses it) while the music goes on.
 - **UI:** a 42dp `FilledIconButton` in the player control row, next to the download button, using `R.drawable.ic_music_video`. Off is the row's normal button colours, on is `primary`/`onPrimary`, and while the video is being looked up the button shows the `CircularWavyProgressIndicator`. The choice is persisted in `MusicVideoEnabledKey`.
 
+## Security and privacy configuration
+
+Three files in `app/src/main/res/xml/` are part of the privacy contract, not decoration. Keep them in
+sync with the code that writes sensitive data:
+
+- **`backup_rules.xml` / `data_extraction_rules.xml`** exclude anything that can carry a session or a
+  credential: the `datastore` file (`innerTubeCookie`, `visitorData`, `dataSyncId`, Discord tokens),
+  the `app_webview` profile that OAuth flows use, `jellyfin_prefs`, `navidrome_prefs`,
+  `automotive_artwork_secret`, downloaded media and caches. **New token storage must be added here in
+  the same change**, otherwise it ends up in cloud backups.
+- **`network_security_config.xml`** keeps cleartext permitted in the base config only because
+  self-hosted Jellyfin/Navidrome/Listen Together servers on a LAN commonly run without TLS and
+  Android cannot scope cleartext to private IP ranges. Every first-party public service is listed in a
+  `cleartextTrafficPermitted="false"` block; **add new first-party backends there**. Release builds
+  trust system roots only; `debug-overrides` adds user CAs for debugging.
+- **Permissions** are kept to what a feature uses. `WRITE_SETTINGS` and `REQUEST_INSTALL_PACKAGES`
+  were removed because nothing requested them.
+
+Release signing: `app/build.gradle.kts` reads `keystore.jks` (or `app/keystore/release.keystore`) plus
+`STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. CI uses the secrets `VYBORA_KEYSTORE_BASE64`,
+`VYBORA_KEYSTORE_PASSWORD`, `VYBORA_KEY_ALIAS`, `VYBORA_KEY_PASSWORD` to sign a release build, and
+falls back to the debug build when they are absent. Never commit a keystore.

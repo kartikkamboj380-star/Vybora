@@ -30,6 +30,9 @@ jobs:
     name: Build universal GMS APK
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    # "true" when the build was signed with the persistent release key from repository secrets.
+    outputs:
+      signed_release: ${{ steps.signing.outputs.signed }}
 
     defaults:
       run:
@@ -90,9 +93,45 @@ jobs:
               -validity 10000
           fi
 
-      - name: Build universal GMS debug APK
+      # Release continuity: a persistent key is used when it is configured, instead of a
+      # throwaway debug key that changes on every runner. Secrets stay out of the repository.
+      - name: Resolve signing material
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.VYBORA_KEYSTORE_BASE64 }}
         run: |
-          ./gradlew :app:assembleUniversalGmsDebug \
+          set -euo pipefail
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+            if [ ! -s keystore.jks ]; then
+              echo "::error::VYBORA_KEYSTORE_BASE64 did not decode to a keystore."
+              exit 1
+            fi
+            keytool -list -keystore keystore.jks \
+              -storepass "${{ secrets.VYBORA_KEYSTORE_PASSWORD }}" > /dev/null
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "APK_NAME=Vybora-release.apk" >> "$GITHUB_ENV"
+            echo "### Signed with the persistent release key" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "APK_NAME=Vybora-debug.apk" >> "$GITHUB_ENV"
+            echo "### Debug-signed build (no VYBORA_KEYSTORE_BASE64 secret configured)" \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build universal GMS APK
+        env:
+          STORE_PASSWORD: ${{ secrets.VYBORA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.VYBORA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.VYBORA_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            TASK=:app:assembleUniversalGmsRelease
+          else
+            TASK=:app:assembleUniversalGmsDebug
+          fi
+          echo "Building $TASK"
+          ./gradlew "$TASK" \
             --no-daemon \
             --stacktrace \
             --console=plain \
@@ -102,25 +141,33 @@ jobs:
 
       - name: Prepare and verify Vybora APK
         run: |
-          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*debug*.apk' | sort)
+          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
           if [ "${#apks[@]}" -ne 1 ]; then
-            echo "::error::Expected one universal debug APK, found ${#apks[@]}."
+            echo "::error::Expected exactly one universal GMS APK, found ${#apks[@]}."
+            printf '%s\n' "${apks[@]}"
             exit 1
           fi
           mkdir -p "$GITHUB_WORKSPACE/apk"
-          cp "${apks[0]}" "$GITHUB_WORKSPACE/apk/Vybora-debug.apk"
+          cp "${apks[0]}" "$GITHUB_WORKSPACE/apk/$APK_NAME"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose \
-            "$GITHUB_WORKSPACE/apk/Vybora-debug.apk"
+            "$GITHUB_WORKSPACE/apk/$APK_NAME"
           cd "$GITHUB_WORKSPACE/apk"
-          sha256sum Vybora-debug.apk > Vybora-debug.apk.sha256
-          printf '### Vybora APK ready\n\nDownload **Vybora-APK** from this run’s Artifacts.\n\nThis is a debug-signed universal GMS APK for testing, not a Play Store release.\n' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$APK_NAME" > "$APK_NAME.sha256"
+          SIGNER="debug-signed, for testing and sideloading"
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            SIGNER="signed with the persistent release key"
+          fi
+          printf '### Vybora APK ready\n\nDownload **Vybora-APK** from this run’s Artifacts.\n\nThis universal GMS APK is %s. It is not a Play Store release.\n' "$SIGNER" >> "$GITHUB_STEP_SUMMARY"
 
       # Proves the APK that gets released really carries the music video and the lite caches,
-      # rather than being a build of some older source.
+      # rather than being a build of some older source. It greps the dex for class names, which
+      # only exist in the debug build: R8 renames them in a minified release build, so a signed
+      # release is verified by apksigner above instead of by this name check.
       - name: Check the APK carries the music video and lite caches
+        if: steps.signing.outputs.signed != 'true'
         run: |
           set -euo pipefail
-          apk="$GITHUB_WORKSPACE/apk/Vybora-debug.apk"
+          apk="$GITHUB_WORKSPACE/apk/$APK_NAME"
           work="$RUNNER_TEMP/vybora-check"
           rm -rf "$work"
           mkdir -p "$work"
@@ -208,6 +255,7 @@ jobs:
       - name: Write the release notes
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
+          SIGNED_RELEASE: ${{ needs.build.outputs.signed_release }}
         run: |
           python3 -B - <<'PY'
           import json
@@ -216,6 +264,20 @@ jobs:
           data = json.load(open("vybora-android/upcomingupdate.json", encoding="utf-8"))
           features = data.get("features") or []
           fixes = data.get("bug_fixes") or []
+
+          signed = os.environ.get("SIGNED_RELEASE") == "true"
+          if signed:
+              about = (
+                  "This APK is the **universal GMS release build**, signed with the project's "
+                  "persistent release key, so it updates a previous release of the same key in place."
+              )
+          else:
+              about = (
+                  "This is the **universal GMS debug APK** built by GitHub Actions. It is signed "
+                  "with a disposable debug key, so it is meant for testing and sideloading, **not** "
+                  "for the Play Store. Uninstall any previous CI debug build before installing, "
+                  "because a new debug key means a different signature."
+              )
 
           lines = [
               "## Vybora %s" % os.environ["RELEASE_TAG"],
@@ -262,10 +324,7 @@ jobs:
           lines += [
               "### 📦 About this build",
               "",
-              "This is the **universal GMS debug APK** built by GitHub Actions. It is signed with a",
-              "disposable debug key, so it is meant for testing and sideloading, **not** for the Play",
-              "Store. Uninstall any previous CI debug build before installing, because a new debug key",
-              "means a different signature.",
+              about,
               "",
               "A `SHA-256` checksum for the APK is attached alongside it.",
               "",
@@ -290,11 +349,18 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/apk"
-          sha256sum -c Vybora-debug.apk.sha256
+          ls -l
+          shopt -s nullglob
+          apks=(./*.apk)
+          sums=(./*.sha256)
+          if [ "${#apks[@]}" -ne 1 ] || [ "${#sums[@]}" -ne 1 ]; then
+            echo "::error::Expected one APK and one checksum, found ${#apks[@]} and ${#sums[@]}."
+            exit 1
+          fi
+          sha256sum -c "${sums[0]}"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists; replacing its assets."
-            gh release upload "$RELEASE_TAG" \
-              Vybora-debug.apk Vybora-debug.apk.sha256 --clobber
+            gh release upload "$RELEASE_TAG" "${apks[0]}" "${sums[0]}" --clobber
             gh release edit "$RELEASE_TAG" \
               --title "Vybora $RELEASE_TAG" \
               --notes-file "$GITHUB_WORKSPACE/release-notes.md"
@@ -304,7 +370,7 @@ jobs:
               --title "Vybora $RELEASE_TAG" \
               --notes-file "$GITHUB_WORKSPACE/release-notes.md" \
               --latest \
-              Vybora-debug.apk Vybora-debug.apk.sha256
+              "${apks[0]}" "${sums[0]}"
           fi
 
       - name: Summarise the release

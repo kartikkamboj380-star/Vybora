@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy backup rules (Android 11 and below).
+
+  Anything that can carry a session or a credential is excluded here:
+  the DataStore file that holds the YouTube session cookie, the visitor/sync IDs and
+  the Discord access + refresh tokens; the WebView profile that keeps OAuth cookies;
+  the self-hosted server preferences; and the automotive artwork secret. Caches and
+  downloaded media are excluded as well, since they can be re-downloaded and would
+  only bloat a backup.
+
+  Keep this file in sync with data_extraction_rules.xml.
+-->
 <full-backup-content>
     <exclude
         domain="file"
@@ -9,6 +21,17 @@
     <exclude
         domain="database"
         path="exoplayer_internal.db" />
+
+    <!-- Settings DataStore: innerTubeCookie, visitorData, dataSyncId, Discord tokens. -->
+    <exclude
+        domain="file"
+        path="./datastore" />
+
+    <!-- WebView cookies/profile left behind by OAuth flows. -->
+    <exclude
+        domain="root"
+        path="./app_webview" />
+
     <exclude
         domain="sharedpref"
         path="navidrome_prefs.xml" />

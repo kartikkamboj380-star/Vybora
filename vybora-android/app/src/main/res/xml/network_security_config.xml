@@ -1,10 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network security policy.
+
+  Why cleartext is still permitted in the base config
+  --------------------------------------------------
+  Vybora can talk to servers the user owns: Jellyfin, Navidrome/Subsonic and custom
+  Listen Together servers. Those very often run as plain HTTP on a LAN address
+  (http://192.168.1.20:8096), and a self-hosted friend's server is not a thing we can
+  enumerate ahead of time. Android's network security config matches hostnames only —
+  there is no way to write "allow cleartext for private IP ranges" — so the choice is
+  between "self-hosted servers over plain HTTP keep working" and "they break". We keep
+  them working.
+
+  What is tightened instead
+  -------------------------
+  Every service the app itself talks to is explicitly pinned to TLS below. Those domains
+  refuse cleartext even if a URL is ever built with http:// by mistake, which is the
+  realistic downgrade risk for the parts of the app we control. Public endpoints use
+  HTTPS, and Listen Together uses WSS.
+
+  If you add a new first-party backend, add it to the cleartext-denied list as well.
+-->
 <network-security-config>
-    <!-- Allow cleartext traffic for Listen Together local servers -->
-    <!-- We're already using WSS for the prod server -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+
+    <!-- First-party and upstream services: TLS only, no cleartext ever. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">youtu.be</domain>
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">googlevideo.com</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+        <domain includeSubdomains="true">ggpht.com</domain>
+        <domain includeSubdomains="true">googleusercontent.com</domain>
+        <domain includeSubdomains="true">gstatic.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">discord.com</domain>
+        <domain includeSubdomains="true">discordapp.com</domain>
+        <domain includeSubdomains="true">discordapp.net</domain>
+        <domain includeSubdomains="true">echomusic.fun</domain>
+        <domain includeSubdomains="true">meowery.eu</domain>
+        <domain includeSubdomains="true">hf.space</domain>
+        <domain includeSubdomains="true">lrclib.net</domain>
+        <domain includeSubdomains="true">flowneuroengine.com</domain>
+        <domain includeSubdomains="true">last.fm</domain>
+        <domain includeSubdomains="true">song.link</domain>
+    </domain-config>
+
+    <!--
+      Debug builds only: trust user-installed CAs so a local proxy (Charles, mitmproxy,
+      Reqable) can inspect traffic. Release builds above trust system roots only.
+    -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
 </network-security-config>

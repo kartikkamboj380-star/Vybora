@@ -1,372 +1,220 @@
 <div align="center">
-  <img src="assets/banner.png" alt="Echo Music Logo"/>
+  <img src="assets/vybora-banner.svg" alt="Vybora" width="720" />
 
-  <p><b>A modern Android music app with ad-free streaming, synced lyrics, offline playback, and an intuitive user experience.</b></p>
+  <p><b>The Android app: ad-free streaming, synced lyrics, offline playback and a player that stays smooth on mid-range hardware.</b></p>
 </div>
-
----
-
-## Achievements
-<a href="https://trendshift.io/repositories/160234?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/160234" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/monthly?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a>
 
 ---
 
 ## Overview
 
-Echo Music delivers a seamless, premium listening experience by leveraging YouTube Music's vast library — without the ads. It adds powerful extras including offline downloads, real-time synchronized lyrics, and environment-aware music recognition.
+This directory contains the complete Vybora Android application — the product this repository
+exists for. It is a Kotlin/Jetpack Compose app built on Media3, split into 22 Gradle modules so that
+streaming, lyrics, audio processing and UI can evolve independently.
 
-> [!IMPORTANT]
-> **In-app OTA updates have been permanently removed.** Please update manually via the website. Echo Music is completely free and ad-free; the few ads shown during a manual download help support the ongoing development of this project. Please do not open issues requesting to bring this back. Thank you for your support!
+- **Package / applicationId:** `com.vybora.music` (namespace `echo.music.iad1tya` is kept for migration
+  stability and is not user-visible)
+- **Version:** 1.4.4 (`versionCode` 165)
+- **minSdk 26** (Android 8.0), **targetSdk 36**, **compileSdk 37**
+- **License:** GPL-3.0 — see [LICENSE](LICENSE)
+- **Distribution:** signed APKs on [GitHub Releases](https://github.com/kartikkamboj380-star/Vybora/releases);
+  install instructions, permissions and privacy notes live in the
+  [root README](../README.md).
 
----
-
-## Community
-
-**Discord**: [Join the Echo Music Discord server](https://discord.gg/Xt5hgsJJuA)
-
----
-
-## Sponsor
-
-[![Sponsor](https://readme.cash/i/qx6lmx2nwz.svg)](https://readme.cash/c/qx6lmx2nwz)
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [320 kbps Audio Extension](#320-kbps-audio-extension)
-- [Lossless Audio Extension](#lossless-audio-extension)
-- [Installation & Setup](#installation--setup)
-- [Support the Project](#support-the-project)
-- [Contributors](#contributors)
-- [Special Thanks](#special-thanks)
+There is no advertising SDK, no analytics SDK and no subscription tier in this app. That is a
+property of the dependency graph, not a promise.
 
 ---
 
 ## Screenshots
 
-<div align="left">
-  <table style="margin: 0 auto; border-collapse: collapse;">
-    <tr>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Home Screen</b><br><br>
-        <img src="Screenshots/Home.png" alt="Home Screen" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Material Player</b><br><br>
-        <img src="Screenshots/Material%20you%20music%20page.png" alt="Material Player" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Apple Style Player</b><br><br>
-        <img src="Screenshots/Apple%20inspired%20music%20page.png" alt="Apple Style Player" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Synchronized Lyrics</b><br><br>
-        <img src="Screenshots/lyrics.png" alt="Synchronized Lyrics" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Search & Explore</b><br><br>
-        <img src="Screenshots/search%20page.png" alt="Search & Explore" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Music Library</b><br><br>
-        <img src="Screenshots/library.png" alt="Music Library" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-    </tr>
-  </table>
-</div>
+**TODO — no app screenshots are checked in yet.** This README deliberately shows none rather than
+mockups. Capture them from a real build:
+
+```bash
+adb exec-out screencap -p > screens/home.png
+adb exec-out screencap -p > screens/now-playing.png
+adb exec-out screencap -p > screens/lyrics.png
+```
 
 ---
 
 ## Features
 
-### What's New
+Everything listed here is implemented in this module tree.
 
-> **Music DNA (New!)** — Instantly uncover the backstory of any track. Echo Music queries Genius for deep track annotations, and intelligently falls back to Wikipedia API extracts for regional or obscure tracks where crowd-sourced meanings are missing.
+**Playback**
 
-<br>
+- Streaming playback with background audio, audio focus, headset/Bluetooth controls and Media3
+  media-session controls in the notification and on the lock screen.
+- Queue management with reorder, shuffle, repeat, play-next and persistence across restarts.
+- Downloads with progress, cancellation, retry, storage-error handling and resume after restart.
+- Optional music video behind the player: muted, capped at 720p, synced back into line when it drifts.
+- Crossfade, data-saver mode, pause-on-mute, resume-on-Bluetooth, set-as-ringtone.
+- USB audio output and audio-device routing (`usbaudio`).
 
-<details>
-<summary><b>Streaming & Playback</b></summary>
-<br>
+**Library and discovery**
 
-- **Ad-Free** — Stream without any interruptions.
-- **Lossless & Hi-Res Audio Streaming** — Stream uncompressed studio-quality FLAC/ALAC up to 24-bit/192kHz with the [lossless-extension](https://github.com/EchoMusicApp/lossless-extension).
-- **High-Quality 320 kbps Streaming** — Stream crystal-clear 320 kbps audio with the [320kbs-extension](https://github.com/EchoMusicApp/320kbs-extension).
-- **Data Saver Mode** — Reduce data consumption when streaming on cellular networks.
-- **Seamless Playback** — Switch effortlessly between audio-only and video modes.
-- **Music Video** — Play the song's own music video behind the player while the audio keeps playing.
-- **Background Playback** — Listen while using other apps or with the screen off.
-- **Offline Mode** — Download tracks, albums, and playlists via a dedicated download manager.
-- **Crossfade** — Smooth transitions between tracks.
-- **Canvas Animations** — Visual animations while playing music.
-- **Lite Mode** — Keep the app's footprint small with clamped audio and artwork caches that are trimmed on every start.
+- Local media scanning (songs, albums, artists, folders, playlists) alongside streaming results.
+- Explore, charts, new releases, moods and genres, podcasts, and on-device recommendations.
+- Import of Spotify playlists.
+- Listening history, statistics and a wrapped-style yearly summary computed on-device.
 
-</details>
+**Lyrics**
 
-<details>
-<summary><b>Discovery & Echo Find</b></summary>
-<br>
+- Several bundled providers (`betterlyrics`, `lrclib`, `kugou`, `paxsenixlyrics`, `simpmusic`,
+  `youlyplus`) plus lyrics embedded in local files, with provider ordering, an offset control and
+  multiple lyric animations.
 
-- **Echo Find** — Identify songs playing around you using advanced audio recognition.
-- **Echo Brain** — An intelligent, on-device engine that analyzes your listening momentum and auto-injects perfectly aligned tracks into your queue.
-- **Smart Recommendations** — Personalized suggestions based on your listening history.
-- **Comprehensive Browsing** — Explore Charts, Podcasts, Moods, and Genres.
+**Sound**
 
-</details>
+- Multi-band equalizer with presets (`ui/screens/equalizer`, `dsp-core`, `audio-dsp`).
+- Optional third-party **extension servers** for higher-bitrate or lossless streams. These are
+  separate projects, not part of this repository; add one in *Settings → Extensions*.
 
-<details>
-<summary><b>Lyrics</b></summary>
-<br>
+**Devices**
 
-- **Multiple Lyric Animations** — Choose from various lyric display styles.
-- **Word-by-Word Lyrics** — Precise per-word synchronization.
-- **Lyrics+** — New lyrics provider for improved accuracy and coverage.
-- **AI Translation** — Built-in Google Translate integration for lyrics in any language.
+- Google Cast (`gms` flavor only), Android Auto and Android Automotive, 11 home-screen widgets,
+  quick-settings music recognition tile.
 
-  For AI lyrics translation, select **API Route** in the AI settings, enter your [API key](https://www.api-route.com/api-keys), and choose a model available to that key. The preset uses `https://global.api-route.com/v1/chat/completions` with `claude-fable-5-1`; you can enter another exact model ID from the authenticated `/v1/models` catalog using the custom model option. Model availability depends on your key's group and permissions. See the [quickstart](https://www.api-route.com/docs/quickstart).
+**Integrations**
 
-</details>
-
-<details>
-<summary><b>Integrations</b></summary>
-<br>
-
-- **Music Sharing via Odesli** — Share songs as Song.link for cross-platform listening.
-- **Set as Ringtone** — Directly set any song as your device ringtone.
-
-</details>
-
-<details>
-<summary><b>Smart Playback</b></summary>
-<br>
-
-- **Pause on Mute** — Auto-pause when your device is muted.
-- **Resume on Bluetooth** — Playback resumes when headphones or earbuds reconnect.
-
-</details>
-
-<details>
-<summary><b>Customization</b></summary>
-<br>
-
-- **UI Density Scale** — Adjust interface spacing to your preference.
-- **High Refresh Rate Support** — Smoother UI and animations on supported displays.
-- **Fluid UI & Animations** — Material 3 Emphasized easing and GPU-accelerated lyrics for a silky smooth, lag-free experience.
-- **Hide Player Thumbnail** — Keep the player minimal without album art.
-- **Crop Album Art** — Adjust album art display to fit your style.
-- **Hide Video Songs** — Filter out video content from your feed.
-- **Hide YouTube Shorts** — Keep Shorts out of your music browsing.
-
-</details>
+- Jellyfin and Navidrome/Subsonic servers, Last.fm scrobbling (needs your own API keys), Discord Rich
+  Presence, Listen Together group sessions, Odesli/Song.link sharing.
 
 ---
 
-## 320 kbps Audio Extension
+## Building
 
-Want to experience crystal-clear, high-bitrate **320 kbps** audio in Echo Music?
+Prerequisites: JDK 21, Android SDK with `platforms;android-37.0`, `build-tools;36.0.0`,
+`ndk;28.2.13676358`, `cmake;3.22.1`.
 
-By default, YouTube Music delivers standard streaming quality. Echo Music includes built-in support for third-party extension sources, allowing you to stream high-fidelity **320 kbps** audio directly within the app using the official 320 kbps extension!
+```bash
+cd vybora-android
+cp local.properties.template local.properties   # set sdk.dir=...
+./gradlew :app:assembleUniversalFossDebug        # default flavor, no Play Services
+./gradlew :app:assembleUniversalGmsDebug         # with Google Cast
+```
 
-Visit the official repository to get started:  
-**[https://github.com/EchoMusicApp/320kbs-extension](https://github.com/EchoMusicApp/320kbs-extension)**
+Outputs: `app/build/outputs/apk/<flavor>/<buildType>/`.
 
-### How to Enable 320 kbps Audio:
+| Dimension | Values |
+| --- | --- |
+| `variant` | `foss` (default), `gms` |
+| `abi` | `universal`, `arm64`, `armeabi`, `x86`, `x86_64` |
+| type | `debug` (suffix `.debug`), `release` (minified + shrunk) |
 
-1. **Visit the Extension Repository**:
-   - Go to [EchoMusicApp/320kbs-extension](https://github.com/EchoMusicApp/320kbs-extension).
-   - Follow the setup and deployment instructions in the repository to deploy or obtain your extension server endpoint.
+Optional credentials are read from `local.properties` or the environment and are never committed:
+`LASTFM_API_KEY`, `LASTFM_SECRET`, `GH_CLIENT_ID`, `GH_CLIENT_SECRET`. Release signing reads
+`STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` plus a keystore outside the repository. Details and
+troubleshooting: [SETUP.md](SETUP.md) and the [root README](../README.md#build-from-source).
 
-2. **Add the Server in Echo Music**:
-   - Open the Echo Music app on your Android device.
-   - Tap your profile avatar in the top-right corner to open the **Account** sheet.
-   - Tap **Extensions** to open the Extension Sources settings.
-   - Scroll down to the **Add new** section and tap **Add Custom Server**.
-   - Enter a name (such as `320kbps Audio`) and paste your server's endpoint URL.
-   - Save the server.
+### Checks
 
-3. **Set Playback Priority**:
-   - In the **Extensions** menu, ensure **Prefer Extension Audio** is toggled **ON**.
-   - With this enabled, Echo Music will automatically search and stream high-bitrate 320 kbps audio from your extension before falling back to YouTube Music.
-   - Enjoy studio-quality 320 kbps playback with real-time format and bitrate indicators on the now playing screen!
+```bash
+./gradlew :app:testUniversalFossDebugUnitTest    # 24 JVM unit-test files in app/src/test
+./gradlew :app:lintUniversalFossDebug            # Android Lint, config in app/lint.xml
+./gradlew spotlessCheck                          # formatting
 
----
-
-## Lossless Audio Extension
-
-Want to experience studio-master **Lossless (FLAC / ALAC)** and **Hi-Res Audio** (up to 24-bit / 192 kHz) directly in Echo Music?
-
-Echo Music features a dedicated lossless audio pipeline with bit-perfect DAC pass-through, real-time Bluetooth codec telemetry (LDAC, aptX HD), and live format badges (`FLAC`, `Hi-Res`, `Bit-Perfect`). By connecting the official **Lossless Extension**, you can stream uncompressed, bit-perfect music from lossless providers directly within the app!
-
-Visit the official repository to get started:  
-**[https://github.com/EchoMusicApp/lossless-extension](https://github.com/EchoMusicApp/lossless-extension)**
-
-### How to Enable Lossless Audio:
-
-1. **Visit the Extension Repository**:
-   - Go to [EchoMusicApp/lossless-extension](https://github.com/EchoMusicApp/lossless-extension).
-   - Follow the setup and deployment instructions to deploy your lossless provider instance (e.g., via Vercel, Railway, Docker, or self-hosted server) or obtain your custom lossless endpoint URL.
-
-2. **Add the Lossless Server in Echo Music**:
-   - Open the Echo Music app on your Android device.
-   - Tap your profile avatar (or the **Settings** gear icon) to open the **Account / Settings** sheet.
-   - Tap **Extensions** to open the Extension Sources screen.
-   - Scroll down to the **Add new** section and tap **Add Custom Server**.
-   - Enter your server configuration:
-     - **Name**: e.g., `Lossless FLAC` or `Hi-Res Audio`
-     - **Server URL**: Paste your deployed extension endpoint (e.g., `https://your-lossless-server.vercel.app`).
-   - Tap **Done** to save the server.
-
-3. **Configure Playback Priority & Audio Pipeline**:
-   - In the **Extensions** menu, ensure **Prefer Extension Audio** is toggled **ON**.
-   - When enabled, Echo Music will prioritize searching and streaming uncompressed FLAC/ALAC audio from your lossless server before falling back to YouTube Music.
-   - *(Optional — Audiophile Hardware)*:
-     - **External USB DAC**: Connect a USB DAC via OTG to automatically activate Echo Music's **Bit-Perfect Audio Pipeline**, bypassing Android's OS resampling engine (`Bit-Perfect • 24-bit / 192 kHz`).
-     - **Hi-Res Bluetooth**: Connect headphones supporting LDAC, aptX HD, or LC3 to view real-time Bluetooth telemetry and the gold **Hi-Res** badge on the player.
-
-4. **Verify Lossless Playback**:
-   - Play any track and expand to the full player screen.
-   - Look for the format badge (e.g., `FLAC 16-bit / 44.1kHz` or `FLAC 24-bit / 96kHz`) next to the playback controls confirming that you are streaming true lossless audio!
+# repository-level checks that need no Android SDK
+python3 -B scripts/check_android_resources.py
+python3 -B -m unittest discover -s scripts/tests
+```
 
 ---
 
-## Installation & Setup
+## Architecture
 
-### Android Installation
+```
+app/                  UI (Compose), services, DI (Hilt), resources, manifest
+core/                 Room database, DataStore preferences, shared utilities
+domain/               domain models and repository interfaces
+innertube/            YouTube / YouTube Music client and models
+playback/             Media3 service, queue, cache governor, downloads
+lyrics/ + providers   lyrics fetching and animation (betterlyrics, lrclib, kugou, ...)
+metadata/, unison/    metadata matching and enrichment
+audio-dsp/, dsp-core/ audio processing and equalizer
+usbaudio/             USB audio routing
+canvas/, artistvideo/, applecanvas/, echomusiccanvas/, shazamkit/
+scripts/              Python repository checks and their unit tests
+```
 
-Download the latest pre-compiled APK from the [Releases Page](https://github.com/EchoMusicApp/Echo-Music/releases/latest).
+Inside `app/src/main/kotlin/com/music/echo/`:
 
-<details>
-<summary><b>Building from Source</b></summary>
-<br>
+| Package | Contains |
+| --- | --- |
+| `ui/screens` | every screen, grouped by feature (library, search, settings, equalizer, wrapped…) |
+| `ui/player` | Now Playing, player components, thumbnails |
+| `ui/component` | the shared design system (see [DESIGN.md](DESIGN.md)) |
+| `ui/theme` | color scheme generation, typography, slider colors |
+| `playback` | service, cache governance, download services, session callbacks |
+| `utils` | preferences, cache governor, crash handler, integrations helpers |
 
-1. **Clone the Repository**
-
-   ```bash
-   git clone https://github.com/EchoMusicApp/Echo-Music.git
-   cd Echo-Music
-   ```
-
-2. **Configure Android SDK**
-   Create a `local.properties` file:
-
-   ```bash
-   echo "sdk.dir=/path/to/your/android/sdk" > local.properties
-   ```
-
-   _(For detailed paths on Windows/macOS/Linux, refer to [SETUP.md](SETUP.md))_
-
-3. **Firebase Configuration (Optional)**
-   Firebase is required for analytics and crash reporting. See the instructions in [SETUP.md](SETUP.md#3-configure-firebase-optional) for adding your `google-services.json`.
-
-4. **Build the Application**
-   To build the Universal Debug variant:
-   ```bash
-   ./gradlew assembleUniversalGmsDebug
-   ```
-
-   _(For optimized ARM64 builds, release builds, or other options, refer to [SETUP.md](SETUP.md))_
-
-</details>
+**Cache ceilings** are decided in one place, `utils/CacheGovernor.kt`: 256 MB streamed audio and
+96 MB artwork by default, 64 MB / 32 MB in Lite mode, 10% of the heap for decoded bitmaps, all
+trimmed at startup and under memory pressure.
 
 ---
 
-## Support the Project
+## Design system
 
-If Echo Music has been useful to you, consider supporting its development.
-
-<div align="left">
-  <table style="margin: 0 auto; border-collapse: collapse; border: none;">
-    <tr>
-      <td align="center" style="padding: 15px; border: none;">
-        <a href="https://buymeacoffee.com/iad1tya" style="text-decoration:none;"><img src="assets/bmac.png" alt="Buy Me A Coffee Logo" width="140" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/></a>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <a href="https://intradeus.github.io/http-protocol-redirector/?r=upi://pay?pa=iad1tya@upi&pn=Aditya%20Yadav&am=&tn=Thank%20You" style="text-decoration:none;"><img src="assets/UPI.png" alt="UPI Logo" width="140" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/></a>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <a href="https://www.patreon.com/cw/iad1tya" style="text-decoration:none;"><img src="assets/patreon3.webp" alt="Patreon Logo" width="140" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/></a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<br>
-
-<details>
-<summary><b>Cryptocurrency Options</b></summary>
-<br>
-
-| Network      | Address                                        |
-| :----------- | :--------------------------------------------- |
-| **Bitcoin**  | `bc1qcvyr7eekha8uytmffcvgzf4h7xy7shqzke35fy`   |
-| **Ethereum** | `0x51bc91022E2dCef9974D5db2A0e22d57B360e700`   |
-| **Solana**   | `9wjca3EQnEiqzqgy7N5iqS1JGXJiknMQv6zHgL96t94S` |
-
-</details>
+[DESIGN.md](DESIGN.md) is the contract for any UI change: dynamic color from `materialKolor` with the
+`#927BFF` seed, translucent surfaces, the liquid-glass modifier for bars and player surfaces, the
+typography scale, and spacing/touch-target rules. New screens must reuse `ui/component` primitives
+rather than introducing one-off styling.
 
 ---
 
-## Contributors
+## Troubleshooting
 
-Without the support of this incredible open-source community, none of this would be possible. Thank you to everyone who has contributed to Echo Music!
+| Symptom | Fix |
+| --- | --- |
+| `SDK location not found` | Missing/incorrect `sdk.dir` in `local.properties` |
+| NDK or CMake error | Install exactly `ndk;28.2.13676358` and `cmake;3.22.1` |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Different signing key: uninstall the old build (deletes app data) |
+| Cast button missing | You are on the `foss` flavor; use `gms` |
+| Heavy performance on low-RAM phones | *Settings → Storage → Lite mode* clamps both caches and trims at startup |
 
-<!-- readme: contributors -start -->
-<table>
-<tr><td align="center"><a href="https://github.com/iad1tya"><img src="https://avatars.githubusercontent.com/u/147871321?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/gerry02"><img src="https://avatars.githubusercontent.com/u/33490327?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/mdakashhossain1"><img src="https://avatars.githubusercontent.com/u/85729564?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/Roshan-aa11"><img src="https://avatars.githubusercontent.com/u/192568043?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/pranav6004"><img src="https://avatars.githubusercontent.com/u/156088278?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/Mickael81"><img src="https://avatars.githubusercontent.com/u/184148670?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/VardhmanSurana"><img src="https://avatars.githubusercontent.com/u/100058534?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/Rajendra0309"><img src="https://avatars.githubusercontent.com/u/103703747?v=4" width="60" height="60" /></a></td></tr>
-<tr><td align="center"><a href="https://github.com/bivekk51"><img src="https://avatars.githubusercontent.com/u/115235822?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/soumya-99"><img src="https://avatars.githubusercontent.com/u/59480692?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/kaunkrishna"><img src="https://avatars.githubusercontent.com/u/270065466?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/Berserkr2k"><img src="https://avatars.githubusercontent.com/u/127702589?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/InlitX"><img src="https://avatars.githubusercontent.com/u/193412982?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/andrewvalletta"><img src="https://avatars.githubusercontent.com/u/137303110?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/DennyHo0917"><img src="https://avatars.githubusercontent.com/u/149746199?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/Felixkw12"><img src="https://avatars.githubusercontent.com/u/151852644?v=4" width="60" height="60" /></a></td></tr>
-<tr><td align="center"><a href="https://github.com/pranavxdevops"><img src="https://avatars.githubusercontent.com/u/110167539?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/TanvirSdq"><img src="https://avatars.githubusercontent.com/u/112406045?v=4" width="60" height="60" /></a></td><td align="center"><a href="https://github.com/Thibaultjaigu"><img src="https://avatars.githubusercontent.com/u/84420566?v=4" width="60" height="60" /></a></td></tr>
-</table>
-<!-- readme: contributors -end -->
-
+More: [root README troubleshooting](../README.md#configuration-and-troubleshooting).
 
 ---
 
 ## Special Thanks
 
-Echo Music stands on the shoulders of several excellent open-source projects. Sincere thanks to:
+Vybora is built on the work of these projects, and this attribution is a license obligation as much
+as a thank-you.
 
-| Project                                                                                                                   | Description                                         |
-| :------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------- |
-| **[Metrolist](https://github.com/MetrolistGroup/Metrolist)** & **[Vivi Music](https://github.com/vivizzz007/vivi-music)** | Foundational inspiration and architecture reference |
-| **[ArchiveTune](https://github.com/koiverse/ArchiveTune)**                                                                | Material You UI inspiration                         |
-| **[Better Lyrics](https://better-lyrics.boidu.dev/)**                                                                     | Lyrics enhancement and synchronization              |
-| **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)**                                                                 | Lyrics implementation reference                     |
-| **[Music Recognizer](https://github.com/aleksey-saenko/MusicRecognizer)**                                                 | Audio recognition (Echo Find)                       |
-| **[BravePipe](https://github.com/bravepipeproject/BravePipe)**                                                            | Decryption handling and backup playback engine      |
+| Project | Description |
+| :--- | :--- |
 | **[Echo Music](https://github.com/EchoMusicApp/Echo-Music)** | Base Android application; missing bundled UI images, legacy launcher foregrounds, and BBH Bartle/Outfit/Plus Jakarta Sans fonts restored from upstream commit `ee10c5c8c924c676429b9e04d282c5adef7db410` (see `third_party/restored-assets.json`). |
-| **[Google Fonts](https://github.com/google/fonts)** | Official SIL OFL Google Sans Flex font used instead of the restricted upstream font binary; font licenses and trademark notice are packaged in the APK. |
+| **[Metrolist](https://github.com/MetrolistGroup/Metrolist)** & **[Vivi Music](https://github.com/vivizzz007/vivi-music)** | Foundational inspiration and architecture reference |
+| **[ArchiveTune](https://github.com/koiverse/ArchiveTune)** | Material You UI inspiration |
+| **[Better Lyrics](https://better-lyrics.boidu.dev/)** | Lyrics enhancement and synchronization |
+| **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)** | Lyrics implementation reference |
+| **[Music Recognizer](https://github.com/aleksey-saenko/MusicRecognizer)** | Audio recognition |
+| **[BravePipe](https://github.com/bravepipeproject/BravePipe)** | Decryption handling and backup playback engine |
+| **[Google Fonts](https://github.com/google/fonts)** | Official SIL OFL Google Sans Flex font used instead of the restricted upstream font binary; font licenses and trademark notice are packaged in the APK |
+
+Upstream contributors to the base application are credited in the Echo Music project.
 
 ---
 
-## Legal Disclaimer & Terms of Use
+## Legal disclaimer
 
-### 1. 100% Free, Open-Source & Strictly Non-Commercial
+1. **Free, open source, non-commercial.** Vybora is FOSS, published for personal and educational use.
+   It is not sold, has no advertisements, no premium features and no subscriptions.
+2. **A client, not a host.** The app parses publicly available YouTube / YouTube Music endpoints and
+   renders them in a custom UI, in the same way a browser with an ad-blocking extension would. The
+   ad-free experience is achieved this way, not by circumventing payments.
+3. **Support creators.** If you can, subscribe to [YouTube Premium](https://www.youtube.com/premium) —
+   it is the direct way to support the artists you listen to.
+4. **No copyrighted media is stored by this project.** All content is served by YouTube's own
+   infrastructure and remains the property of its rights holders.
+5. **No warranty.** The software is provided "AS IS". Users are responsible for complying with the
+   laws of their own jurisdiction and the terms of service of the platforms they access.
 
-Echo Music is a fully open-source project (FOSS) created purely for educational purposes and personal use. We do not sell this application, nor do we monetize it in any way. There are no advertisements, no premium features, no subscriptions, and no hidden fees within the app. This project has absolutely no commercial value or financial intent.
-
-### 2. A Custom Browser with Content Filtering
-
-Echo Music acts strictly as a specialized, third-party web browser and client. It simply parses the publicly available website content and APIs of YouTube and YouTube Music, rendering them in a custom user interface. The ad-free experience it provides is fundamentally no different from using a standard web browser (like Chrome, Firefox, or Brave) equipped with a common ad-blocking extension (such as uBlock Origin).
-
-### 3. Support Content Creators
-
-We deeply respect the hard work of artists, musicians, and content creators. We strongly encourage all users to subscribe to [YouTube Premium](https://www.youtube.com/premium). Purchasing a Premium subscription is the best way to financially support the creators you listen to and ensure the continued growth of the platform. Echo Music is built as a proof-of-concept for developers and enthusiasts, not to harm creators' revenues.
-
-### 4. No Hosting of Copyrighted Material
-
-We do not host, upload, distribute, or store any audio, video, or copyrighted media files on our own servers. All content accessed through this application is stored entirely on Google's/YouTube's servers and remains the property of their respective copyright owners. The app merely acts as a conduit to stream publicly accessible links.
-
-### 5. User Responsibility & Legal Contact
-
-The software is provided "AS IS", without warranty of any kind. The developers of Echo Music do not encourage or condone piracy. Users are solely responsible for ensuring their usage of this app complies with their local copyright laws and the Terms of Service of the platforms they access.
-
-Because we do not host any media files, we cannot process DMCA takedown requests for audio or video content. However, if you represent a copyright holder or have legal concerns regarding the open-source code itself, please contact us via email at: [hello@echomusic.fun](mailto:hello@echomusic.fun)
+Vybora is not affiliated with, endorsed by or supported by YouTube, Google, Discord, Last.fm, Jellyfin,
+Navidrome or Spotify.
 
 ---
 

@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ backup and transfer rules.
+
+  Everything that can carry a session or a credential is excluded from both cloud
+  backup and device-to-device transfer, so a YouTube session, a Discord token or a
+  self-hosted server password can never be restored onto another device from a
+  backup. Keep this file in sync with backup_rules.xml.
+-->
 <data-extraction-rules>
     <cloud-backup>
         <exclude
@@ -10,6 +18,17 @@
         <exclude
             domain="database"
             path="exoplayer_internal.db" />
+
+        <!-- Settings DataStore: innerTubeCookie, visitorData, dataSyncId, Discord tokens. -->
+        <exclude
+            domain="file"
+            path="./datastore" />
+
+        <!-- WebView cookies/profile left behind by OAuth flows. -->
+        <exclude
+            domain="root"
+            path="./app_webview" />
+
         <exclude
             domain="sharedpref"
             path="navidrome_prefs.xml" />
@@ -30,6 +49,15 @@
         <exclude
             domain="database"
             path="exoplayer_internal.db" />
+
+        <exclude
+            domain="file"
+            path="./datastore" />
+
+        <exclude
+            domain="root"
+            path="./app_webview" />
+
         <exclude
             domain="sharedpref"
             path="navidrome_prefs.xml" />

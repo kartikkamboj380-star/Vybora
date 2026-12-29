@@ -1,0 +1,22 @@
+# Website build output and dependencies
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Vite / TypeScript
+.vite/
+*.tsbuildinfo
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Android local configuration (never commit SDK paths or credentials)
+vybora-android/local.properties
+vybora-android/gradle.properties
+*.keystore
+*.jks
+vybora-android/app/keystore/
