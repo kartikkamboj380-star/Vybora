@@ -107,16 +107,16 @@ That means two things, by design:
 
 ## Screens
 
-Real captures from a device. Each frame below is an actual screenshot of Vybora running on a phone,
-presented in a polished presentation frame with a **REAL DEVICE CAPTURE** badge.
+Real screenshots straight from the app, captured on a device. Each frame below is an actual view of
+Vybora running on a phone.
 
 | Home | Now Playing |
 | :---: | :---: |
-| <img src="assets/screen-home.png" alt="Vybora Home — real device capture" width="300" /> | <img src="assets/screen-nowplaying.png" alt="Vybora Now Playing — real device capture" width="300" /> |
+| <img src="assets/screen-home.png" alt="Vybora Home" width="300" /> | <img src="assets/screen-nowplaying.png" alt="Vybora Now Playing" width="300" /> |
 
 | Library | Playlist |
 | :---: | :---: |
-| <img src="assets/screen-library.png" alt="Vybora Library — real device capture" width="300" /> | <img src="assets/screen-playlist.png" alt="Vybora Playlist — real device capture" width="300" /> |
+| <img src="assets/screen-library.png" alt="Vybora Library" width="300" /> | <img src="assets/screen-playlist.png" alt="Vybora Playlist" width="300" /> |
 
 > Captured from a release build on a real device. To capture your own screens: open each screen and
 > run `adb exec-out screencap -p > home.png`.
