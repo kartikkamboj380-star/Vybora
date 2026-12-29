@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -54,8 +56,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -77,6 +81,8 @@ import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.theme.VyboraRadius
+import echo.music.iad1tya.ui.theme.VyboraSpacing
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.viewmodels.ListenTogetherViewModel
@@ -511,38 +517,107 @@ private fun ServerChooserDialog(
   ) {
     Column(
       modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-      verticalArrangement = Arrangement.spacedBy(12.dp)
+      verticalArrangement = Arrangement.spacedBy(VyboraSpacing.sm)
     ) {
+      if (servers.isEmpty()) {
+        // Nothing to pick from: say so instead of showing an empty box under the heading.
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          modifier = Modifier.fillMaxWidth().padding(vertical = VyboraSpacing.lg),
+        ) {
+          Icon(
+            painter = painterResource(R.drawable.cloud),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.size(32.dp)
+          )
+          Spacer(Modifier.height(VyboraSpacing.sm))
+          Text(
+            text = stringResource(R.string.listen_together_no_servers),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+          )
+        }
+      }
+
       servers.forEach { server ->
         val isSelected = server.url == currentUrl
         Card(
-          modifier = Modifier.fillMaxWidth().clickable { onSelect(server) },
-          shape = RoundedCornerShape(16.dp),
+          modifier =
+            Modifier.fillMaxWidth().selectable(
+              selected = isSelected,
+              role = Role.RadioButton,
+              onClick = { onSelect(server) }
+            ),
+          shape = RoundedCornerShape(VyboraRadius.lg),
           colors =
             CardDefaults.cardColors(
               containerColor =
                 if (isSelected) {
                   MaterialTheme.colorScheme.primaryContainer
                 } else {
-                  MaterialTheme.colorScheme.surfaceVariant
+                  MaterialTheme.colorScheme.surfaceContainerHigh
                 }
             )
         ) {
           Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(VyboraSpacing.sm),
             verticalAlignment = Alignment.CenterVertically
           ) {
+            Box(
+              modifier =
+                Modifier.size(36.dp)
+                  .clip(CircleShape)
+                  .background(
+                    if (isSelected) {
+                      MaterialTheme.colorScheme.primary
+                    } else {
+                      MaterialTheme.colorScheme.surfaceContainerHighest
+                    }
+                  ),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                painter = painterResource(R.drawable.cloud),
+                contentDescription = null,
+                tint =
+                  if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimary
+                  } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                  },
+                modifier = Modifier.size(18.dp)
+              )
+            }
+
+            Spacer(Modifier.width(VyboraSpacing.sm))
+
             Column(modifier = Modifier.weight(1f)) {
               Text(
                 text = server.name,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color =
+                  if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                  } else {
+                    MaterialTheme.colorScheme.onSurface
+                  }
               )
-              Text(
-                text = "${server.location} - ${server.operator}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-              )
+              val subtitle =
+                listOf(server.location, server.operator)
+                  .filter { it.isNotBlank() }
+                  .joinToString(" - ")
+              if (subtitle.isNotBlank()) {
+                Text(
+                  text = subtitle,
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis
+                )
+              }
               Text(
                 text = server.url,
                 style = MaterialTheme.typography.labelSmall,
@@ -551,6 +626,7 @@ private fun ServerChooserDialog(
                 overflow = TextOverflow.Ellipsis
               )
             }
+
             if (isSelected) {
               Icon(
                 painter = painterResource(R.drawable.done),
@@ -581,7 +657,7 @@ private fun ServerChooserDialog(
         onClick = { onUseCustom(trimmedCustomUrl) },
         enabled = trimmedCustomUrl.isNotBlank(),
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(VyboraRadius.md)
       ) {
         Text(stringResource(R.string.listen_together_use_custom_server))
       }

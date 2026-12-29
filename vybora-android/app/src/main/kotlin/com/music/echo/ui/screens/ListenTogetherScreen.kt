@@ -4,8 +4,14 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -70,6 +76,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -93,6 +100,7 @@ import echo.music.iad1tya.listentogether.SuggestionReceivedPayload
 import echo.music.iad1tya.listentogether.UserInfo
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.IconButton
+import echo.music.iad1tya.ui.theme.VyboraRadius
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.utils.backToMain
@@ -542,7 +550,7 @@ private fun ConnectionStatusCard(
           animationSpec =
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
         ),
-    shape = RoundedCornerShape(24.dp),
+    shape = RoundedCornerShape(VyboraRadius.xxl),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
   ) {
@@ -552,21 +560,53 @@ private fun ConnectionStatusCard(
         horizontalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth()
       ) {
+        val statusColor =
+          when (connectionState) {
+            ConnectionState.CONNECTED -> MaterialTheme.colorScheme.onSurface
+            ConnectionState.CONNECTING,
+            ConnectionState.RECONNECTING -> MaterialTheme.colorScheme.tertiary
+            ConnectionState.ERROR -> MaterialTheme.colorScheme.error
+            ConnectionState.DISCONNECTED -> MaterialTheme.colorScheme.outline
+          }
+        val isBusy =
+          connectionState == ConnectionState.CONNECTING ||
+            connectionState == ConnectionState.RECONNECTING
+
+        // While the socket is being opened the dot breathes, so a connection that is taking a
+        // while looks like work in progress rather than a frozen screen.
+        val pulse by
+          rememberInfiniteTransition(label = "connectionPulse")
+            .animateFloat(
+              initialValue = 0.35f,
+              targetValue = 1f,
+              animationSpec =
+                infiniteRepeatable(
+                  animation = tween(900, easing = FastOutSlowInEasing),
+                  repeatMode = RepeatMode.Reverse
+                ),
+              label = "pulseAlpha"
+            )
+
         Box(
-          modifier =
-            Modifier.size(10.dp)
-              .clip(CircleShape)
-              .background(
-                color =
-                  when (connectionState) {
-                    ConnectionState.CONNECTED -> MaterialTheme.colorScheme.onSurface
-                    ConnectionState.CONNECTING,
-                    ConnectionState.RECONNECTING -> MaterialTheme.colorScheme.tertiary
-                    ConnectionState.ERROR -> MaterialTheme.colorScheme.error
-                    ConnectionState.DISCONNECTED -> MaterialTheme.colorScheme.outline
-                  }
-              )
-        )
+          modifier = Modifier.size(14.dp),
+          contentAlignment = Alignment.Center
+        ) {
+          if (isBusy) {
+            Box(
+              modifier =
+                Modifier.size(14.dp)
+                  .graphicsLayer { alpha = pulse }
+                  .clip(CircleShape)
+                  .background(statusColor.copy(alpha = 0.35f))
+            )
+          }
+          Box(
+            modifier =
+              Modifier.size(10.dp)
+                .clip(CircleShape)
+                .background(statusColor)
+          )
+        }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
           text =

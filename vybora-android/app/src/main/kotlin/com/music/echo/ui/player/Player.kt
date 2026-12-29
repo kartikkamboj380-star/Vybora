@@ -2014,7 +2014,7 @@ fun BottomSheetPlayer(
                     Download.STATE_COMPLETED -> {
                       Icon(
                         painter = painterResource(R.drawable.offline),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.remove_download),
                         modifier = Modifier.size(24.dp)
                       )
                     }
@@ -2027,7 +2027,7 @@ fun BottomSheetPlayer(
                     else -> {
                       Icon(
                         painter = painterResource(R.drawable.download),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.action_download),
                         modifier = Modifier.size(24.dp)
                       )
                     }
@@ -2083,7 +2083,13 @@ fun BottomSheetPlayer(
                   HeartBurstIcon(
                     isLiked = currentSong?.song?.liked == true,
                     iconSize = 24.dp,
-                    unlikedColor = iconButtonColor
+                    unlikedColor = iconButtonColor,
+                    contentDescription =
+                      if (currentSong?.song?.liked == true) {
+                        stringResource(R.string.unlike)
+                      } else {
+                        stringResource(R.string.like)
+                      }
                   )
                 }
               }
