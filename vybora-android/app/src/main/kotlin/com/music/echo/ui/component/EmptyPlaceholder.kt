@@ -13,17 +13,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import echo.music.iad1tya.ui.theme.VyboraTween
 
 /**
  * The one empty state used across the app.
@@ -41,10 +45,25 @@ fun EmptyPlaceholder(
   supportingText: String? = null,
   action: (@Composable () -> Unit)? = null,
 ) {
+  // A calm fade-and-rise on enter, so an empty screen feels like it settles into place instead of
+  // popping in. It animates once on first composition and never re-triggers on recomposition.
+  val enterProgress by animateFloatAsState(
+    targetValue = 1f,
+    initialValue = 0f,
+    animationSpec = VyboraTween.normal,
+    label = "emptyPlaceholderEnter",
+  )
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
-    modifier = modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp),
+    modifier =
+      modifier
+        .fillMaxSize()
+        .padding(horizontal = 32.dp, vertical = 24.dp)
+        .graphicsLayer {
+          translationY = 10.dp.toPx() * (1f - enterProgress)
+          alpha = enterProgress
+        },
   ) {
     Box(
       modifier =
