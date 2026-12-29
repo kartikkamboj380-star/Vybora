@@ -371,6 +371,7 @@ fun OnlineSearchResult(
                 EmptyPlaceholder(
                   icon = R.drawable.search,
                   text = stringResource(R.string.no_results_found),
+                  supportingText = stringResource(R.string.no_results_hint),
                 )
               }
             }
@@ -391,6 +392,7 @@ fun OnlineSearchResult(
                 EmptyPlaceholder(
                   icon = R.drawable.search,
                   text = stringResource(R.string.no_results_found),
+                  supportingText = stringResource(R.string.no_results_hint),
                 )
               }
             }

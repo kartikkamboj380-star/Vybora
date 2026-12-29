@@ -7,7 +7,12 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from check_android_resources import PROJECT, declared_resources, missing_resources
+from check_android_resources import (
+    PROJECT,
+    declared_resources,
+    duplicate_values,
+    missing_resources,
+)
 
 
 class ResourceCompletenessTest(unittest.TestCase):
@@ -43,6 +48,29 @@ class ResourceCompletenessTest(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
                 blob = b"blob " + str(len(data)).encode() + b"\0" + data
                 self.assertEqual(hashlib.sha1(blob).hexdigest(), item["git_blob_sha1"])
+
+    def test_no_resource_name_is_defined_twice_in_one_configuration(self):
+        self.assertEqual(dict(duplicate_values()), {})
+
+    def test_duplicate_detection_matches_aapt_behaviour(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            values = project / "app/src/main/res/values"
+            values.mkdir(parents=True)
+            (values / "strings.xml").write_text('<resources><string name="greeting">Hi</string></resources>')
+            (values / "echo_strings.xml").write_text(
+                '<resources><string name="greeting">Hello</string></resources>'
+            )
+            # The same name in another locale is normal localisation, not a duplicate.
+            german = project / "app/src/main/res/values-de"
+            german.mkdir(parents=True)
+            (german / "strings.xml").write_text('<resources><string name="greeting">Hallo</string></resources>')
+
+            self.assertEqual(
+                duplicate_values(project),
+                {("string", "greeting"): ["values/echo_strings.xml", "values/strings.xml"]},
+            )
+
 
     def test_bitmap_callers_have_real_png_resources(self):
         for name in ("icon", "ic_launcher_nobg"):

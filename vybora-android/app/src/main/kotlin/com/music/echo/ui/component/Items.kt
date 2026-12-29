@@ -191,8 +191,8 @@ inline fun ListItem(
     Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
       Text(
         text = title,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
       )
@@ -229,8 +229,8 @@ fun ListItem(
       if (subtitle != null) {
         Text(
           text = subtitle,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.secondary,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis
         )
@@ -271,7 +271,7 @@ fun ListItem(
       if (!subtitle.isNullOrEmpty()) {
         Text(
           text = subtitle,
-          color = MaterialTheme.colorScheme.secondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           style = MaterialTheme.typography.bodySmall,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis
