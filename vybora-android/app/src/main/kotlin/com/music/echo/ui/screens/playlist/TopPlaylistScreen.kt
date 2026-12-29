@@ -334,7 +334,7 @@ fun TopPlaylistScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               }
@@ -475,7 +475,7 @@ fun TopPlaylistScreen(
               }
             },
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(onClick = { isSearching = true }) {
@@ -673,7 +673,7 @@ private fun TopPlaylistHeader(
           Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Icon(
               painter = painterResource(R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
               modifier = Modifier.size(20.dp),
               tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

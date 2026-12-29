@@ -30,6 +30,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.valentinilk.shimmer.shimmer
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.ThumbnailCornerRadius

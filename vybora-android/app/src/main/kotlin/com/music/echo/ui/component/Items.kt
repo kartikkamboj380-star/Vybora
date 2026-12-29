@@ -1731,11 +1731,18 @@ private fun reset(offset: MutableState<Float>, scope: CoroutineScope) {
 data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 object Icon {
+  /**
+   * The badge icons next to a title.
+   *
+   * They carry state that is not in the text - liked, saved, downloaded - so they are labelled
+   * rather than left silent. A screen reader user should hear the same facts a sighted user
+   * reads off the badge.
+   */
   @Composable
   fun Favorite() {
     Icon(
       painter = painterResource(R.drawable.favorite),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.liked),
       tint = MaterialTheme.colorScheme.error,
       modifier = Modifier.size(18.dp).padding(end = 2.dp)
     )
@@ -1745,7 +1752,7 @@ object Icon {
   fun Library() {
     Icon(
       painter = painterResource(R.drawable.library_add_check),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.badge_in_library),
       modifier = Modifier.size(18.dp).padding(end = 2.dp)
     )
   }
@@ -1756,7 +1763,7 @@ object Icon {
       STATE_COMPLETED ->
         Icon(
           painter = painterResource(R.drawable.offline),
-          contentDescription = null,
+          contentDescription = stringResource(R.string.badge_downloaded),
           modifier = Modifier.size(18.dp).padding(end = 2.dp)
         )
       STATE_QUEUED,
@@ -1773,7 +1780,7 @@ object Icon {
   fun Explicit(tint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current) {
     Icon(
       painter = painterResource(R.drawable.explicit),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.explicit),
       tint = tint,
       modifier = Modifier.size(18.dp).padding(end = 2.dp)
     )

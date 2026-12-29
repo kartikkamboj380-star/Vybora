@@ -287,7 +287,7 @@ fun CachePlaylistScreen(
                     }
                   }
                 ) {
-                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
                 }
               }
             },
@@ -432,7 +432,7 @@ fun CachePlaylistScreen(
               }
             }
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(onClick = { isSearching = true }) {
@@ -616,7 +616,7 @@ private fun CachePlaylistHeader(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
           Icon(
             painter = painterResource(R.drawable.more_vert),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.more_options),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
           )

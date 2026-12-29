@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -140,7 +141,7 @@ fun ArtistSongsScreen(
             ) {
               Icon(
                 painter = painterResource(R.drawable.more_vert),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.more_options),
               )
             }
           },

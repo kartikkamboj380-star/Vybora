@@ -475,7 +475,7 @@ private fun TopBar(
         ) {
           Icon(
             painter = painterResource(R.drawable.more_vert),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.more_options),
             tint = Color.White,
             modifier = Modifier.size(20.dp),
           )

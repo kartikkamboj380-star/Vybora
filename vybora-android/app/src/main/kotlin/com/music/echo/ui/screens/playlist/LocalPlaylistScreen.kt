@@ -634,7 +634,7 @@ fun LocalPlaylistScreen(
                   ) {
                     Icon(
                       painter = painterResource(R.drawable.more_vert),
-                      contentDescription = null,
+                      contentDescription = stringResource(R.string.more_options),
                     )
                   }
 
@@ -796,7 +796,7 @@ fun LocalPlaylistScreen(
               }
             }
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
 
@@ -1375,7 +1375,7 @@ fun LocalPlaylistHeader(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
           Icon(
             painter = painterResource(R.drawable.more_vert),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.more_options),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
           )

@@ -2166,7 +2166,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.more_vert),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.more_options),
                   tint = textButtonColor,
                   modifier = Modifier.align(Alignment.Center).size(24.dp)
                 )
@@ -3525,7 +3525,7 @@ fun MoreActionsButton(
   ) {
     Image(
       painter = painterResource(R.drawable.more_vert),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.more_options),
       colorFilter = ColorFilter.tint(iconButtonColor)
     )
   }

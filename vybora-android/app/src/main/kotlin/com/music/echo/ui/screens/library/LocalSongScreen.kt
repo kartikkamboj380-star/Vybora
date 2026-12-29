@@ -389,7 +389,7 @@ fun LocalSongScreen(
                 }
               }
             ) {
-              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
             }
           },
           colors =
@@ -636,7 +636,7 @@ fun LocalSongScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               }
@@ -734,7 +734,7 @@ fun LocalSongScreen(
                 }
               }
             ) {
-              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
             }
           },
           colors =

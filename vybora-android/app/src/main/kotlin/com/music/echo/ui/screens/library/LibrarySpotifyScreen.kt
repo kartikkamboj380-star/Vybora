@@ -261,7 +261,7 @@ fun LibrarySpotifyScreen(
               trailingContent = {
                 Icon(
                   painter = painterResource(R.drawable.more_vert),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.more_options),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                   modifier = Modifier.padding(end = 4.dp),
                 )
