@@ -38,6 +38,7 @@ and the gate now catches the class of mistake before a 10-minute CI cycle is spe
 | 52446941940 | `8d5ba74` | success — queue `contentType`, tabular time labels |
 | 52448600407 | `f5f62c2` | success — Settings group headers |
 | 52450111364 | `aa3b687` | shared `OkHttpClient` |
+| 52466903033 | `e77cd04` | success — TalkBack labels on overflow buttons and artwork badges, `coil3.request.crossfade` import fix |
 
 Artifacts: `Vybora-APK` (`Vybora-release.apk` when keystore secrets are present, otherwise
 `Vybora-debug.apk`) with a matching `.sha256`, plus `Vybora-build-logs` on the failure path. The
@@ -65,6 +66,16 @@ release job only runs on `main` and refuses anything that is not a universal bui
 - **Queue/Automix.** Both `itemsIndexed` lists declare
   `contentType = { _, _ -> CONTENT_TYPE_SONG }`, so Compose reuses row slots during reorder instead
   of re-inflating. Keys were already stable.
+
+- **TalkBack labels.**
+  - Every overflow (`more_vert`) icon now carries `contentDescription = stringResource(R.string.more_options)`
+    across Library, Player, Queue, playlists, search, albums, charts, history and settings — screen
+    reader users can discover the menu instead of hearing nothing.
+  - Artwork state badges are labelled: liked (`R.string.liked`), in your library
+    (`R.string.badge_in_library`), downloaded (`R.string.badge_downloaded`), explicit
+    (`R.string.explicit`). New strings `badge_downloaded` and `badge_in_library` were added to
+    `values/strings.xml` and pass the duplicate-resource gate.
+  - `resources/check_android_resources.py` and all 38 local tests pass.
 
 ## 4. Performance
 
@@ -111,10 +122,10 @@ removed from the docs.
 2. **Device verification.** Cold start, scroll jank, 3 GB / Android 12 behaviour, Bluetooth routing
    and export of long files are all unverified on hardware. Nothing in the reports above should be
    read as a device measurement.
-3. **Accessibility audit.** Semantics were improved (content descriptions on player mini controls,
-   `previous_song`/`next_song`/`replay` labels, `tnum` timers), but no TalkBack walkthrough or
-   contrast measurement has been recorded. A short manual pass on Home, Player, Queue and Settings
-   is the next step.
+3. **Accessibility audit.** TalkBack labels were added to all overflow buttons (more_options) and
+   artwork state badges (liked, in your library, downloaded, explicit), but no TalkBack walkthrough
+   or contrast measurement has been recorded. A short manual pass on Home, Player, Queue and
+   Settings is the next step.
 4. **Screenshots.** The README section exists but is a TODO; capturing consistent dark/light
    screenshots requires a device or emulator.
 5. **Artwork placeholders.** 87 `AsyncImage` call sites still use the bundled default artwork with
