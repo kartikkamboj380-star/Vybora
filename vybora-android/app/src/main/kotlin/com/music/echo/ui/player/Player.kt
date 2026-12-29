@@ -2366,7 +2366,8 @@ fun BottomSheetPlayer(
       ) {
         Text(
           text = makeTimeString(sliderPosition ?: effectivePosition),
-          style = MaterialTheme.typography.labelMedium,
+          // Tabular digits: a proportional font makes the elapsed label twitch on every tick.
+          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
           color = TextBackgroundColor,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -2634,7 +2635,7 @@ fun BottomSheetPlayer(
 
         Text(
           text = if (duration != C.TIME_UNSET) makeTimeString(duration) else "",
-          style = MaterialTheme.typography.labelMedium,
+          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
           color = TextBackgroundColor,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

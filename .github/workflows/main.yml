@@ -218,6 +218,10 @@ jobs:
               skipped += int(root.get("skipped", 0))
 
           status = "passed" if failures == 0 and errors == 0 else "**failed**"
+          # Also surface the counts as an annotation: the job log lives behind blob storage that
+          # some environments cannot read, annotations come through the API.
+          print("::notice title=Unit tests::%s - %d tests, %d failures, %d errors, %d skipped"
+                % (status, tests, failures, errors, skipped))
           lines = [
               "### Unit tests %s" % status,
               "",

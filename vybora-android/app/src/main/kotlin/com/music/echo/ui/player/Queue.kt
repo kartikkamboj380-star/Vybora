@@ -117,6 +117,7 @@ import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.CONTENT_TYPE_SONG
 import echo.music.iad1tya.constants.ListItemHeight
 import echo.music.iad1tya.constants.PlayerBackgroundStyle
 import echo.music.iad1tya.constants.QueueEditLockKey
@@ -1114,6 +1115,9 @@ fun Queue(
           itemsIndexed(
             items = mutableQueueWindows,
             key = { _, item -> item.uid.toString() },
+            // Rows share one composition template; saying so lets Compose reuse slots instead of
+            // throwing them away as the queue is reordered or paged.
+            contentType = { _, _ -> CONTENT_TYPE_SONG },
           ) { index, window ->
             ReorderableItem(
               state = reorderableState,
@@ -1297,6 +1301,7 @@ fun Queue(
             itemsIndexed(
               items = automix,
               key = { _, it -> it.mediaId },
+              contentType = { _, _ -> CONTENT_TYPE_SONG },
             ) { index, item ->
               Row(
                 horizontalArrangement = Arrangement.Center,
