@@ -135,7 +135,16 @@ jobs:
           # toolchain once instead of four times, so it is the sane choice for a compile check.
           # Releases stay universal, because that is the APK people actually download.
           ABI="${{ inputs.abi }}"
-          if [ -z "$ABI" ]; then ABI=universal; fi
+          if [ -z "$ABI" ]; then
+            if [ -n "${{ inputs.release_tag }}" ] || [ "${{ github.event_name }}" = "push" ]; then
+              # A published release, and the artifact main keeps, are the universal APK.
+              ABI=universal
+            else
+              # Everything else is a compile check: one ABI still compiles every Kotlin module,
+              # and skips three NDK passes that a universal build has to pay for.
+              ABI=arm64
+            fi
+          fi
           case "$ABI" in
             universal) ABI_FLAVOR=Universal ;;
             arm64) ABI_FLAVOR=Arm64 ;;
