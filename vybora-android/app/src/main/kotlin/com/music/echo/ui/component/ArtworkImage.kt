@@ -1,7 +1,6 @@
 package echo.music.iad1tya.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
@@ -34,6 +33,7 @@ import coil3.request.crossfade
 import com.valentinilk.shimmer.shimmer
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
+import echo.music.iad1tya.ui.theme.VyboraTween
 import echo.music.iad1tya.ui.utils.resize
 
 /**
@@ -124,8 +124,8 @@ fun ArtworkImage(
 
     AnimatedVisibility(
       visible = showTile && state == ArtworkState.Missing,
-      enter = fadeIn(animationSpec = tween(durationMillis = 220)),
-      exit = fadeOut(animationSpec = tween(durationMillis = 120)),
+      enter = fadeIn(animationSpec = VyboraTween.fast),
+      exit = fadeOut(animationSpec = VyboraTween.fast),
     ) {
       Image(
         painter = painterResource(missingIcon),

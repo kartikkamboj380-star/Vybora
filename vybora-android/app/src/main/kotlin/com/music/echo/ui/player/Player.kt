@@ -238,6 +238,8 @@ import echo.music.iad1tya.ui.theme.PlayerColorExtractor
 import echo.music.iad1tya.ui.theme.PlayerSliderColors
 import echo.music.iad1tya.ui.theme.VyboraRadius
 import echo.music.iad1tya.ui.theme.VyboraSpacing
+import echo.music.iad1tya.ui.theme.VyboraSpring
+import echo.music.iad1tya.ui.theme.VyboraTween
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.ui.utils.ShowOffsetDialog
 import echo.music.iad1tya.utils.PodcastProgress
@@ -1606,7 +1608,7 @@ fun BottomSheetPlayer(
       val playPauseRoundness by
         animateDpAsState(
           targetValue = if (isPlaying) 24.dp else 36.dp,
-          animationSpec = tween(durationMillis = 90, easing = LinearEasing),
+          animationSpec = VyboraTween.fast,
           label = "playPauseRoundness",
         )
 
@@ -1734,8 +1736,8 @@ fun BottomSheetPlayer(
             transitionSpec = {
               // The new title rises as the old one leaves, so a song change reads as a change
               // rather than as the text flickering in place.
-              (fadeIn(tween(220)) + slideInVertically { it / 4 })
-                .togetherWith(fadeOut(tween(160)) + slideOutVertically { -it / 4 })
+              (fadeIn(VyboraTween.fast) + slideInVertically { it / 4 })
+                .togetherWith(fadeOut(VyboraTween.fast) + slideOutVertically { -it / 4 })
             },
             label = "",
           ) { title ->
@@ -3009,12 +3011,26 @@ fun BottomSheetPlayer(
 
               Spacer(Modifier.width(8.dp))
 
+              // A gentle, physical pulse when play state flips, so the primary control reads as
+              // alive rather than a flat button. The spring keeps it snappy without bouncing.
+              val playButtonScale by
+                animateFloatAsState(
+                  targetValue = if (effectiveIsPlaying) 1.05f else 1f,
+                  animationSpec = VyboraSpring.control,
+                  label = "playButtonScale",
+                )
               Box(
                 modifier =
-                  Modifier.size(100.dp).clip(RoundedCornerShape(playPauseRoundness)).clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                  ) {
+                  Modifier.size(100.dp)
+                    .graphicsLayer {
+                      scaleX = playButtonScale
+                      scaleY = playButtonScale
+                    }
+                    .clip(RoundedCornerShape(playPauseRoundness))
+                    .clickable(
+                      interactionSource = remember { MutableInteractionSource() },
+                      indication = null
+                    ) {
                     if (isListenTogetherGuest) {
                       playerConnection.toggleMute()
                       return@clickable

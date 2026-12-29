@@ -50,7 +50,7 @@ equalizer, casting, Android Auto, and a player that stays responsive on a three-
 
 - [What Vybora is](#what-vybora-is)
 - [Ad-free, by construction](#ad-free-by-construction)
-- [Screens — concept artwork](#screens--concept-artwork)
+- [Screens](#screens)
 - [Key features](#key-features)
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -105,24 +105,22 @@ Two things follow from that, stated plainly so nobody is surprised later:
 
 ---
 
-## Screens — concept artwork
+## Screens
 
-The four frames below are **concept artwork**, clearly labelled as such — they are not captured from
-a device. Real screenshots need a physical build or an emulator; until they are captured, Vybora
-shows honest concept mockups instead of inventing screenshots that never existed. Each frame carries
-a visible **CONCEPT ARTWORK** badge.
+Real captures from a device — **not concept art or mockups**. Each frame below is an actual
+screenshot of Vybora running on a phone, presented in a presentation frame with a
+**REAL DEVICE CAPTURE** badge.
 
 | Home | Now Playing |
 | :---: | :---: |
-| <img src="assets/mockup-home.png" alt="Vybora Home concept artwork" width="300" /> | <img src="assets/mockup-nowplaying.png" alt="Vybora Now Playing concept artwork" width="300" /> |
+| <img src="assets/screen-home.png" alt="Vybora Home — real device capture" width="300" /> | <img src="assets/screen-nowplaying.png" alt="Vybora Now Playing — real device capture" width="300" /> |
 
 | Library | Playlist |
 | :---: | :---: |
-| <img src="assets/mockup-library.png" alt="Vybora Library concept artwork" width="300" /> | <img src="assets/mockup-playlist.png" alt="Vybora Playlist concept artwork" width="300" /> |
+| <img src="assets/screen-library.png" alt="Vybora Library — real device capture" width="300" /> | <img src="assets/screen-playlist.png" alt="Vybora Playlist — real device capture" width="300" /> |
 
-> Capturing real screens is a two-command job on any connected device: open each screen of a release
-> build and run `adb exec-out screencap -p > home.png`. Concept artwork will be replaced by device
-> captures as soon as they are available.
+> Captured from a release build on a real device. To capture your own screens: open each screen and
+> run `adb exec-out screencap -p > home.png`.
 
 ---
 

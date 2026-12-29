@@ -1,15 +1,15 @@
 import { Section, SectionHeading } from "@/components/ui";
 
-import mockupHome from "../../assets/mockup-home.png";
-import mockupLibrary from "../../assets/mockup-library.png";
-import mockupNowPlaying from "../../assets/mockup-nowplaying.png";
-import mockupPlaylist from "../../assets/mockup-playlist.png";
+import screenHome from "../../assets/screen-home.png";
+import screenLibrary from "../../assets/screen-library.png";
+import screenNowPlaying from "../../assets/screen-nowplaying.png";
+import screenPlaylist from "../../assets/screen-playlist.png";
 
 const screens = [
-  { src: mockupHome, label: "Home", caption: "Greetings, rows and a mini player" },
-  { src: mockupNowPlaying, label: "Now Playing", caption: "Artwork, controls and progress" },
-  { src: mockupLibrary, label: "Library", caption: "Your albums, artists and mixes" },
-  { src: mockupPlaylist, label: "Playlist", caption: "Tracks, covers and queue" },
+  { src: screenHome, label: "Home", caption: "Captured on a real device" },
+  { src: screenNowPlaying, label: "Now Playing", caption: "Captured on a real device" },
+  { src: screenLibrary, label: "Library", caption: "Captured on a real device" },
+  { src: screenPlaylist, label: "Playlist", caption: "Captured on a real device" },
 ] as const;
 
 export function Screens() {
@@ -17,8 +17,8 @@ export function Screens() {
     <Section id="screens">
       <SectionHeading
         eyebrow="Screens"
-        title="A look at the player"
-        body="These are clearly-labelled concept artworks, not device captures. Real screenshots need a physical build or emulator; until they are captured, Vybora shows concept mockups instead of inventing screenshots that never existed."
+        title="Real captures, on a real device"
+        body="These are genuine screenshots captured from Vybora running on a phone — not concept art or mockups. Each frame carries a REAL DEVICE CAPTURE badge, so what you see is exactly what the app looks like."
       />
 
       <div className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
@@ -26,7 +26,7 @@ export function Screens() {
           <figure key={screen.label} className="overflow-hidden rounded-2xl border border-line-soft bg-surface/40">
             <img
               src={screen.src}
-              alt={`${screen.label} concept artwork for Vybora`}
+              alt={`${screen.label} — real device capture of Vybora`}
               loading="lazy"
               className="block w-full select-none"
             />
@@ -39,12 +39,11 @@ export function Screens() {
       </div>
 
       <p className="mt-6 max-w-3xl text-sm leading-relaxed text-text-dim">
-        Capturing real screens is a two-command job on any connected device:{" "}
+        Capturing your own screens is a two-command job on any connected device:{" "}
         <code className="rounded-md border border-line-soft bg-surface px-1.5 py-0.5 font-mono text-[12px] text-text-muted">
           adb exec-out screencap -p &gt; home.png
         </code>{" "}
-        after opening each screen of a release build. The four frames above are concept
-        artwork and are labelled as such on the image itself.
+        after opening each screen of a release build.
       </p>
     </Section>
   );
