@@ -139,6 +139,55 @@ jobs:
             -Pkotlin.compiler.execution.strategy=in-process \
             2>&1 | tee build.log
 
+      # The JVM test suite needs no emulator, so the build job can gate on it. This is the
+      # closest thing to behavioural verification a headless runner can give us.
+      - name: Run JVM unit tests
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            TASK=:app:testUniversalGmsReleaseUnitTest
+          else
+            TASK=:app:testUniversalGmsDebugUnitTest
+          fi
+          echo "Running $TASK"
+          ./gradlew "$TASK" \
+            --no-daemon \
+            --console=plain \
+            --max-workers=2 \
+            2>&1 | tee unit-tests.log
+
+      - name: Summarise unit tests
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          import glob
+          import xml.etree.ElementTree as ElementTree
+
+          files = glob.glob("app/build/test-results/**/*.xml", recursive=True)
+          tests = failures = errors = skipped = 0
+          for path in files:
+              try:
+                  root = ElementTree.parse(path).getroot()
+              except ElementTree.ParseError:
+                  continue
+              tests += int(root.get("tests", 0))
+              failures += int(root.get("failures", 0))
+              errors += int(root.get("errors", 0))
+              skipped += int(root.get("skipped", 0))
+
+          status = "passed" if failures == 0 and errors == 0 else "**failed**"
+          lines = [
+              "### Unit tests %s" % status,
+              "",
+              "| Tests | Failures | Errors | Skipped |",
+              "|---|---|---|---|",
+              "| %d | %d | %d | %d |" % (tests, failures, errors, skipped),
+              "",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines) + "\n")
+          PY
+
       - name: Prepare and verify Vybora APK
         run: |
           mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
@@ -226,6 +275,8 @@ jobs:
             vybora-android/sdk-licenses.log
             vybora-android/sdk.log
             vybora-android/build.log
+            vybora-android/unit-tests.log
+            vybora-android/app/build/reports/tests/
           if-no-files-found: ignore
           retention-days: 7
 

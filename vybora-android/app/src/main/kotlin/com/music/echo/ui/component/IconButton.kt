@@ -30,6 +30,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
+/**
+ * An icon that scales with the size the caller gives it.
+ *
+ * [contentDescription] is what TalkBack reads, and [role] is exposed as a button, so a bare
+ * [Image] with a click modifier does not end up as an unlabelled, untyped target in the middle of
+ * the player controls.
+ */
 @Composable
 fun ResizableIconButton(
   @DrawableRes icon: Int,
@@ -38,10 +45,11 @@ fun ResizableIconButton(
   enabled: Boolean = true,
   indication: Indication? = null,
   onClick: () -> Unit = {},
+  contentDescription: String? = null,
 ) {
   Image(
     painter = painterResource(icon),
-    contentDescription = null,
+    contentDescription = contentDescription,
     colorFilter = ColorFilter.tint(color),
     modifier =
       modifier
@@ -49,6 +57,7 @@ fun ResizableIconButton(
           indication = indication ?: ripple(bounded = false),
           interactionSource = remember { MutableInteractionSource() },
           enabled = enabled,
+          role = Role.Button,
           onClick = onClick,
         )
         .alpha(if (enabled) 1f else 0.5f),

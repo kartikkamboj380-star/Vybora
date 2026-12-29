@@ -2953,6 +2953,7 @@ fun BottomSheetPlayer(
               Box(modifier = Modifier.weight(1f)) {
                 ResizableIconButton(
                   icon = R.drawable.apple_skip_previous,
+                  contentDescription = stringResource(R.string.previous_song),
                   enabled = canSkipPrevious && !isListenTogetherGuest,
                   color = TextBackgroundColor,
                   modifier =
@@ -3002,7 +3003,14 @@ fun BottomSheetPlayer(
                         R.drawable.play_applemusic
                       },
                     ),
-                  contentDescription = null,
+                  contentDescription =
+                    when {
+                      isListenTogetherGuest ->
+                        stringResource(if (isMuted) R.string.unmute else R.string.mute)
+                      playbackState == STATE_ENDED -> stringResource(R.string.replay)
+                      effectiveIsPlaying -> stringResource(R.string.pause)
+                      else -> stringResource(R.string.play)
+                    },
                   colorFilter = ColorFilter.tint(TextBackgroundColor),
                   modifier = Modifier.align(Alignment.Center).size(72.dp),
                 )
@@ -3013,6 +3021,7 @@ fun BottomSheetPlayer(
               Box(modifier = Modifier.weight(1f)) {
                 ResizableIconButton(
                   icon = R.drawable.apple_skip_next,
+                  contentDescription = stringResource(R.string.next_song),
                   enabled = canSkipNext && !isListenTogetherGuest,
                   color = TextBackgroundColor,
                   modifier =

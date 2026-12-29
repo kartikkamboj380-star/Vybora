@@ -100,13 +100,27 @@ fun echomusicTheme(
   MaterialTheme(
     colorScheme = colorScheme,
     typography = getTypography(brandFont),
-    shapes =
-      androidx.compose.material3.MaterialTheme.shapes.copy(
-        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
-      ),
+    shapes = VyboraShapes,
     content = content
   )
 }
+
+/**
+ * One shape scale for the whole app.
+ *
+ * Material 3's defaults (4/8/12/16/28) are too sharp for Vybora's softer, larger-radius language,
+ * and the previous theme mixed them with a lone 24dp `extraSmall` override, so a menu, a chip and a
+ * card from different screens could disagree about how round "round" is. Every step below is
+ * monotonic and chosen to line up with the radii the screens already use by hand (12, 16, 24, 28).
+ */
+val VyboraShapes =
+  androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+  )
 
 fun Bitmap.extractThemeColor(): Color {
   val colorsToPopulation =
