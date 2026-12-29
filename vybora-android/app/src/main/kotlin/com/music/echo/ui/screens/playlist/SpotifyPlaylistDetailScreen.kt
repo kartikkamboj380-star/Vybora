@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.music.innertube.models.WatchEndpoint
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
@@ -81,6 +80,7 @@ import echo.music.iad1tya.models.toMediaMetadata
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.spotify.SpotifyMapper
 import echo.music.iad1tya.spotify.models.SpotifyTrack
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ListItem
 import echo.music.iad1tya.ui.component.OnlineBlur
 import echo.music.iad1tya.ui.component.PlayingIndicator
@@ -241,14 +241,14 @@ fun SpotifyPlaylistDetailScreen(
                 modifier = Modifier.size(ListThumbnailSize),
                 contentAlignment = Alignment.Center,
               ) {
-                AsyncImage(
+                ArtworkImage(
                   model = coverUrl,
                   contentDescription = null,
                   contentScale = ContentScale.Crop,
                   modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(ThumbnailCornerRadius))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
 
                 if (isResolving) {
@@ -436,16 +436,16 @@ private fun SpotifyPlaylistHeader(
           .padding(horizontal = 48.dp),
         contentAlignment = Alignment.Center,
       ) {
-        AsyncImage(
+        ArtworkImage(
           model = ImageRequest.Builder(LocalContext.current).data(coverUrl).build(),
           contentDescription = title,
           modifier = Modifier
             .then(
               if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
               else Modifier.fillMaxWidth().aspectRatio(1f)
-            )
-            .clip(RoundedCornerShape(8.dp)),
-          contentScale = ContentScale.Crop,
+            ),
+          shape = RoundedCornerShape(8.dp),
+          contentScale = ContentScale.Crop
         )
       }
 

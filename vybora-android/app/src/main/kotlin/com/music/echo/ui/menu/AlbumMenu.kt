@@ -59,7 +59,6 @@ import androidx.media3.exoplayer.offline.Download.STATE_STOPPED
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.LocalDownloadUtil
@@ -75,6 +74,7 @@ import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.ui.component.AlbumListItem
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ListDialog
 import echo.music.iad1tya.ui.component.ListItem
 import echo.music.iad1tya.ui.component.Material3MenuGroup
@@ -212,10 +212,11 @@ fun AlbumMenu(
             modifier = Modifier.padding(8.dp),
             contentAlignment = Alignment.Center,
           ) {
-            AsyncImage(
+            ArtworkImage(
               model = artist.thumbnailUrl,
               contentDescription = null,
-              modifier = Modifier.size(ListThumbnailSize).clip(CircleShape),
+              modifier = Modifier.size(ListThumbnailSize),
+              shape = CircleShape
             )
           }
           Text(

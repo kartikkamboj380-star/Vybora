@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.models.WatchEndpoint
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
@@ -46,6 +45,7 @@ import echo.music.iad1tya.playback.queues.YouTubeQueue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 private const val SLIDE_COUNT = 9
 private const val SLIDE_DURATION_MS = 8500L
@@ -591,7 +591,7 @@ private fun IntroSlideSpotify(
           .shadow(16.dp, RoundedCornerShape(16.dp))
       ) {
         if (!data.topSong?.thumbnailUrl.isNullOrBlank()) {
-          AsyncImage(
+          ArtworkImage(
             model = data.topSong.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -947,7 +947,7 @@ private fun TopSongSlideSpotify(
           .shadow(16.dp, RoundedCornerShape(14.dp))
       ) {
         if (!song?.thumbnailUrl.isNullOrBlank()) {
-          AsyncImage(
+          ArtworkImage(
             model = song.thumbnailUrl,
             contentDescription = title,
             contentScale = ContentScale.Crop,
@@ -1087,7 +1087,7 @@ private fun Top5SongsSlideSpotify(
               .background(theme.cardSurface)
           ) {
             if (!song.thumbnailUrl.isNullOrBlank()) {
-              AsyncImage(
+              ArtworkImage(
                 model = song.thumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -1190,7 +1190,7 @@ private fun TopArtistSlideSpotify(
           .shadow(16.dp, RoundedCornerShape(14.dp))
       ) {
         if (!artist?.thumbnailUrl.isNullOrBlank()) {
-          AsyncImage(
+          ArtworkImage(
             model = artist.thumbnailUrl,
             contentDescription = artistName,
             contentScale = ContentScale.Crop,
@@ -1294,7 +1294,7 @@ private fun Top5ArtistsSlideSpotify(
               .background(theme.cardSurface)
           ) {
             if (!artist.thumbnailUrl.isNullOrBlank()) {
-              AsyncImage(
+              ArtworkImage(
                 model = artist.thumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -1491,7 +1491,7 @@ private fun RecapSlideSpotify(
             contentAlignment = Alignment.Center
           ) {
             if (!data.topSong?.thumbnailUrl.isNullOrBlank()) {
-              AsyncImage(
+              ArtworkImage(
                 model = data.topSong.thumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -1550,7 +1550,7 @@ private fun RecapSlideSpotify(
             contentAlignment = Alignment.Center
           ) {
             if (!data.topArtist?.thumbnailUrl.isNullOrBlank()) {
-              AsyncImage(
+              ArtworkImage(
                 model = data.topArtist.thumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,

@@ -216,6 +216,7 @@ import echo.music.iad1tya.extensions.SwipeGesture
 import echo.music.iad1tya.extensions.togglePlayPause
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.ExoDownloadService
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.BottomSheet
 import echo.music.iad1tya.ui.component.BottomSheetState
 import echo.music.iad1tya.ui.component.HeartBurstIcon
@@ -1639,7 +1640,7 @@ fun BottomSheetPlayer(
                       playerConnection.togglePlayPause()
                     }
                 ) {
-                  AsyncImage(
+                  ArtworkImage(
                     model = mediaMetadata.thumbnailUrl,
                     contentDescription = null,
                     contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,

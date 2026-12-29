@@ -106,7 +106,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
@@ -129,6 +128,7 @@ import echo.music.iad1tya.playback.DownloadUtil
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.YouTubePlaylistQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.EpisodeDetails
 import echo.music.iad1tya.ui.component.HeartBurstIcon
@@ -684,15 +684,15 @@ private fun OnlinePlaylistHeader(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp),
         contentAlignment = Alignment.Center
       ) {
-        AsyncImage(
+        ArtworkImage(
           model = ImageRequest.Builder(LocalContext.current).data(playlist.thumbnail).build(),
           contentDescription = null,
           modifier =
             Modifier.then(
                 if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
                 else Modifier.fillMaxWidth().aspectRatio(1f)
-              )
-              .clip(RoundedCornerShape(8.dp)),
+              ),
+          shape = RoundedCornerShape(8.dp),
           contentScale = ContentScale.Crop
         )
       }

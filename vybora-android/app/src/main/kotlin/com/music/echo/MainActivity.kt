@@ -125,7 +125,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -190,6 +189,7 @@ import echo.music.iad1tya.playback.PlayerConnection
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.*
 import echo.music.iad1tya.ui.component.AppFloatingNavBar
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.GlassEffectConfig
 import echo.music.iad1tya.ui.component.LocalAppBackdrop
 import echo.music.iad1tya.ui.component.LocalGlassEffectConfig
@@ -1219,10 +1219,11 @@ class MainActivity : ComponentActivity() {
                               )
                           )
                           if (accountImageUrl != null) {
-                            AsyncImage(
+                            ArtworkImage(
                               model = accountImageUrl,
                               contentDescription = stringResource(R.string.account),
-                              modifier = Modifier.size(24.dp).clip(CircleShape)
+                              modifier = Modifier.size(24.dp),
+                              shape = CircleShape
                             )
                           } else {
                             Icon(

@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.constants.*
 import echo.music.iad1tya.extensions.togglePlayPause
@@ -62,6 +61,7 @@ import echo.music.iad1tya.ui.player.InlineLyricsView
 import echo.music.iad1tya.ui.screens.ambient.AmbientCanvasBackground
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.abs
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 @Composable
 @androidx.compose.material3.ExperimentalMaterial3Api
@@ -189,7 +189,7 @@ fun AmbientModeScreen(navController: NavController) {
                     detectTapGestures(onDoubleTap = { playerConnection.togglePlayPause() })
                   }
             ) {
-              AsyncImage(
+              ArtworkImage(
                 model = mediaMetadata?.thumbnailUrl,
                 contentDescription = "Album Art",
                 contentScale = ContentScale.Crop,

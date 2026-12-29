@@ -77,7 +77,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
@@ -105,6 +104,7 @@ import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.queues.LocalAlbumRadio
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.utils.joinByBullet
 import echo.music.iad1tya.utils.makeTimeString
@@ -542,7 +542,7 @@ fun ArtistListItem(
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
     badges = badges,
     thumbnailContent = {
-      AsyncImage(
+      ArtworkImage(
         model =
           ImageRequest.Builder(LocalContext.current)
             .data(artist.artist.thumbnailUrl?.resize(544, 544))
@@ -551,7 +551,8 @@ fun ArtistListItem(
             .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
             .build(),
         contentDescription = null,
-        modifier = Modifier.size(ListThumbnailSize).clip(RoundedCornerShape(ThumbnailCornerRadius)),
+        modifier = Modifier.size(ListThumbnailSize),
+        shape = RoundedCornerShape(ThumbnailCornerRadius)
       )
     },
     trailingContent = trailingContent,
@@ -577,7 +578,7 @@ fun ArtistGridItem(
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
     badges = badges,
     thumbnailContent = {
-      AsyncImage(
+      ArtworkImage(
         model =
           ImageRequest.Builder(LocalContext.current)
             .data(artist.artist.thumbnailUrl?.resize(544, 544))
@@ -587,7 +588,8 @@ fun ArtistGridItem(
             .build(),
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(ThumbnailCornerRadius))
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(ThumbnailCornerRadius)
       )
     },
     fillMaxWidth = fillMaxWidth,
@@ -1365,7 +1367,7 @@ fun ItemThumbnail(
     modifier = modifier.fillMaxSize().aspectRatio(thumbnailRatio).clip(shape)
   ) {
     if (albumIndex == null) {
-      AsyncImage(
+      ArtworkImage(
         model =
           ImageRequest.Builder(LocalContext.current)
             .data(thumbnailUrl?.resize(544, 544))
@@ -1375,7 +1377,8 @@ fun ItemThumbnail(
             .build(),
         contentDescription = null,
         contentScale = if (cropAlbumArt || forceCrop) ContentScale.Crop else ContentScale.Fit,
-        modifier = Modifier.fillMaxWidth().clip(shape)
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape
       )
     }
 
@@ -1433,7 +1436,7 @@ fun LocalThumbnail(
     contentAlignment = Alignment.Center,
     modifier = modifier.aspectRatio(thumbnailRatio).clip(shape)
   ) {
-    AsyncImage(
+    ArtworkImage(
       model =
         ImageRequest.Builder(LocalContext.current)
           .data(thumbnailUrl)
@@ -1529,7 +1532,7 @@ fun PlaylistThumbnail(
         placeHolder()
       }
     1 ->
-      AsyncImage(
+      ArtworkImage(
         model =
           ImageRequest.Builder(LocalContext.current)
             .data(thumbnails[0].resize(544, 544))
@@ -1540,15 +1543,14 @@ fun PlaylistThumbnail(
             .build(),
         contentDescription = null,
         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-        placeholder = painterResource(R.drawable.ic_launcher_nobg),
-        error = painterResource(R.drawable.ic_launcher_nobg),
-        modifier = Modifier.size(size).clip(shape)
+        modifier = Modifier.size(size),
+        shape = shape
       )
     else ->
       Box(modifier = Modifier.size(size).clip(shape)) {
         listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
           .fastForEachIndexed { index, alignment ->
-            AsyncImage(
+            ArtworkImage(
               model =
                 ImageRequest.Builder(LocalContext.current)
                   .data(thumbnails.getOrNull(index)?.resize(544, 544))
@@ -1559,8 +1561,6 @@ fun PlaylistThumbnail(
                   .build(),
               contentDescription = null,
               contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-              placeholder = painterResource(R.drawable.ic_launcher_nobg),
-              error = painterResource(R.drawable.ic_launcher_nobg),
               modifier = Modifier.align(alignment).size(size / 2)
             )
           }

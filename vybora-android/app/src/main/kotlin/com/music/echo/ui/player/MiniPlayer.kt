@@ -94,7 +94,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
-import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -121,6 +120,8 @@ import echo.music.iad1tya.listentogether.ListenTogetherManager
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.CastConnectionHandler
 import echo.music.iad1tya.playback.PlayerConnection
+import echo.music.iad1tya.ui.component.ArtworkImage
+import echo.music.iad1tya.ui.component.ArtworkPlaceholderStyle
 import echo.music.iad1tya.ui.component.GlassComponent
 import echo.music.iad1tya.ui.component.HeartBurstIcon
 import echo.music.iad1tya.ui.component.Icon as MIcon
@@ -594,11 +595,12 @@ private fun NewMiniPlayerThumbnail(
           .border(1.dp, outlineColor.copy(alpha = 0.3f), CircleShape)
     ) {
       mediaMetadata?.let { metadata ->
-        AsyncImage(
+        ArtworkImage(
           model = ImageRequest.Builder(LocalContext.current).data(metadata.thumbnailUrl).build(),
           contentDescription = null,
           contentScale = ContentScale.Crop,
-          modifier = Modifier.fillMaxSize().clip(CircleShape)
+          modifier = Modifier.fillMaxSize(),
+          shape = CircleShape
         )
       }
     }
@@ -944,11 +946,12 @@ private fun LegacyMiniMediaInfo(
     ) {
       Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
 
-      AsyncImage(
+      ArtworkImage(
         model = ImageRequest.Builder(LocalContext.current).data(mediaMetadata.thumbnailUrl).build(),
         contentDescription = null,
         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(ThumbnailCornerRadius)),
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(ThumbnailCornerRadius)
       )
 
       androidx.compose.animation.AnimatedVisibility(
@@ -1106,7 +1109,7 @@ private fun MiniPlayerBackgroundLayer(
   when (style) {
     PlayerBackgroundStyle.BLUR -> {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        AsyncImage(
+        ArtworkImage(
           model =
             ImageRequest.Builder(context)
               .data(mediaMetadata?.thumbnailUrl)
@@ -1115,6 +1118,7 @@ private fun MiniPlayerBackgroundLayer(
               .build(),
           contentDescription = null,
           contentScale = ContentScale.Crop,
+          placeholderStyle = ArtworkPlaceholderStyle.None,
           modifier = Modifier.fillMaxSize().blur(30.dp)
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
@@ -1217,7 +1221,7 @@ private fun MiniPlayerBackgroundLayer(
           }
       ) {
         val matrix = remember { ColorMatrix().apply { setToSaturation(1.6f) } }
-        AsyncImage(
+        ArtworkImage(
           model =
             ImageRequest.Builder(context)
               .data(mediaMetadata?.thumbnailUrl)
@@ -1227,6 +1231,7 @@ private fun MiniPlayerBackgroundLayer(
           contentDescription = null,
           contentScale = ContentScale.Crop,
           colorFilter = ColorFilter.colorMatrix(matrix),
+          placeholderStyle = ArtworkPlaceholderStyle.None,
           modifier = Modifier.fillMaxSize().blur(40.dp).graphicsLayer { rotationZ = rotation.value }
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))

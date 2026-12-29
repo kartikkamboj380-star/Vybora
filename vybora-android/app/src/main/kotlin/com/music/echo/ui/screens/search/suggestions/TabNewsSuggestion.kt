@@ -43,8 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
-import coil3.compose.SubcomposeAsyncImage
 import com.valentinilk.shimmer.shimmer
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.SuggestionRegionKey
@@ -52,6 +50,8 @@ import echo.music.iad1tya.constants.SuggestionRegionSlugToName
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.abs
 import kotlinx.coroutines.launch
+import echo.music.iad1tya.ui.component.ArtworkImage
+import echo.music.iad1tya.ui.component.ArtworkLoadingStyle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -357,16 +357,12 @@ fun TrendingAppleMusicSection(
                 textAlign = TextAlign.Center
               )
               if (track.thumbnailUrl != null) {
-                SubcomposeAsyncImage(
+                ArtworkImage(
                   model = track.thumbnailUrl,
                   contentDescription = null,
                   contentScale = ContentScale.Crop,
-                  loading = {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                      LoadingIndicator()
-                    }
-                  },
-                  modifier = Modifier.clip(RoundedCornerShape(12.dp)).size(52.dp)
+                  shape = RoundedCornerShape(12.dp),
+                  modifier = Modifier.size(52.dp)
                 )
               }
               Column(Modifier.weight(1f).padding(start = 14.dp)) {
@@ -460,21 +456,13 @@ fun TopArtistsSection(artists: List<SuggestionArtist>, onArtistClick: (Suggestio
           modifier = Modifier.width(120.dp).clickable { onArtistClick(artist) }
         ) {
           Box(contentAlignment = Alignment.BottomEnd) {
-            SubcomposeAsyncImage(
+            ArtworkImage(
               model = artist.thumbnailUrl,
               contentDescription = artist.name,
               contentScale = ContentScale.Crop,
-              loading = {
-                Box(
-                  Modifier.fillMaxSize()
-                    .shimmer()
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                )
-              },
-              modifier =
-                Modifier.size(120.dp)
-                  .clip(RoundedCornerShape(12.dp))
-                  .background(MaterialTheme.colorScheme.surfaceVariant)
+              shape = RoundedCornerShape(12.dp),
+              loadingStyle = ArtworkLoadingStyle.Shimmer,
+              modifier = Modifier.size(120.dp)
             )
             Surface(
               modifier = Modifier.size(28.dp).offset((-4).dp, (-4).dp),
@@ -543,21 +531,13 @@ fun TrendingAlbumsSection(
           modifier = Modifier.width(120.dp).clickable { onAlbumClick(album) }
         ) {
           Box(contentAlignment = Alignment.BottomEnd) {
-            SubcomposeAsyncImage(
+            ArtworkImage(
               model = album.thumbnailUrl,
               contentDescription = album.title,
               contentScale = ContentScale.Crop,
-              loading = {
-                Box(
-                  Modifier.fillMaxSize()
-                    .shimmer()
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                )
-              },
-              modifier =
-                Modifier.size(120.dp)
-                  .clip(RoundedCornerShape(12.dp))
-                  .background(MaterialTheme.colorScheme.surfaceVariant)
+              shape = RoundedCornerShape(12.dp),
+              loadingStyle = ArtworkLoadingStyle.Shimmer,
+              modifier = Modifier.size(120.dp)
             )
             Surface(
               modifier = Modifier.size(28.dp).offset((-4).dp, (-4).dp),
@@ -685,7 +665,7 @@ fun TrendingVideosSection(
             }
             .clickable { onVideoClick(video) }
       ) {
-        AsyncImage(
+        ArtworkImage(
           model = video.thumbnailUrl,
           contentDescription = null,
           modifier = Modifier.fillMaxSize(),

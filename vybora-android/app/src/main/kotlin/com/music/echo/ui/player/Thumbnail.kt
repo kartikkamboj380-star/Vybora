@@ -69,7 +69,6 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import coil3.SingletonImageLoader
-import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import echo.music.iad1tya.LocalListenTogetherManager
@@ -102,6 +101,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 @Immutable
 data class ThumbnailDimensions(
@@ -876,7 +876,7 @@ private fun ThumbnailImage(
 ) {
   Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
     var currentUrl by remember(artworkUri) { mutableStateOf(artworkUri) }
-    AsyncImage(
+    ArtworkImage(
       model =
         ImageRequest.Builder(LocalContext.current)
           .data(currentUrl)
@@ -886,8 +886,6 @@ private fun ThumbnailImage(
           .build(),
       contentDescription = null,
       contentScale = if (cropArtwork) ContentScale.Crop else ContentScale.Fit,
-      error = painterResource(R.drawable.ic_launcher_nobg),
-      fallback = painterResource(R.drawable.ic_launcher_nobg),
       onError = {
         val url = currentUrl
         if (url != null && url.contains("maxresdefault.jpg")) {

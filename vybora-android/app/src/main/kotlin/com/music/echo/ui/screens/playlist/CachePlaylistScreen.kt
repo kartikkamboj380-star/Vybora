@@ -74,7 +74,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
@@ -86,6 +85,7 @@ import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.ListQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DraggableScrollbar
 import echo.music.iad1tya.ui.component.EmptyPlaceholder
 import echo.music.iad1tya.ui.component.ExpandableText
@@ -470,7 +470,7 @@ private fun CachePlaylistHeader(
             )
             .clip(RoundedCornerShape(8.dp))
       ) {
-        AsyncImage(
+        ArtworkImage(
           model = songs.firstOrNull()?.thumbnailUrl,
           contentDescription = null,
           contentScale = androidx.compose.ui.layout.ContentScale.Crop,

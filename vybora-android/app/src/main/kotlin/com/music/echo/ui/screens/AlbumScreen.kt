@@ -81,7 +81,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.exoplayer.offline.Download
 import echo.music.iad1tya.playback.DownloadUtil
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.LocalDownloadUtil
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
@@ -93,6 +92,7 @@ import echo.music.iad1tya.constants.HideExplicitKey
 import echo.music.iad1tya.constants.HideVideoSongsKey
 import echo.music.iad1tya.db.entities.Album
 import echo.music.iad1tya.playback.queues.LocalAlbumRadio
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ExpandableText
 import echo.music.iad1tya.ui.component.HeartBurstIcon
 import echo.music.iad1tya.ui.component.IconButton
@@ -238,7 +238,7 @@ fun AlbumScreen(
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
           Box(modifier = Modifier.matchParentSize().offset { IntOffset(x = 0, y = headerOffset) }) {
             Box(modifier = Modifier.fillMaxSize()) {
-              AsyncImage(
+              ArtworkImage(
                 model = albumWithSongs.album.thumbnailUrl,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
@@ -323,10 +323,11 @@ fun AlbumScreen(
                         onClick = { navController.navigate("artist/${artist.id}") }
                       )
                   ) {
-                    AsyncImage(
+                    ArtworkImage(
                       model = artist.thumbnailUrl,
                       contentDescription = null,
-                      modifier = Modifier.size(28.dp).clip(CircleShape),
+                      modifier = Modifier.size(28.dp),
+                      shape = CircleShape,
                       contentScale = ContentScale.Crop
                     )
                     Spacer(Modifier.width(8.dp))

@@ -43,7 +43,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import com.music.innertube.models.MediaInfo
 import echo.music.iad1tya.LocalDatabase
@@ -51,6 +50,7 @@ import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
 import echo.music.iad1tya.db.entities.FormatEntity
 import echo.music.iad1tya.db.entities.Song
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.shimmer.ShimmerHost
 import echo.music.iad1tya.ui.component.shimmer.TextPlaceholder
@@ -111,7 +111,7 @@ fun ShowMediaInfo(videoId: String) {
       ) {
         val imageUrl = song?.thumbnailUrl ?: "https://i.ytimg.com/vi/$videoId/maxresdefault.jpg"
 
-        AsyncImage(
+        ArtworkImage(
           model = imageUrl,
           contentDescription = null,
           modifier = Modifier.fillMaxSize(),

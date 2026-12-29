@@ -88,7 +88,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -130,6 +129,7 @@ import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.AlbumGridItem
 import echo.music.iad1tya.ui.component.ArtistGridItem
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.LocalMenuState
@@ -236,13 +236,13 @@ fun CommunityPlaylistCard(
         Box(modifier = Modifier.size(100.dp).clip(RoundedCornerShape(12.dp))) {
           Column(modifier = Modifier.fillMaxSize()) {
             Row(modifier = Modifier.weight(1f)) {
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(0)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.weight(1f).fillMaxSize()
               )
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(1)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -250,13 +250,13 @@ fun CommunityPlaylistCard(
               )
             }
             Row(modifier = Modifier.weight(1f)) {
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(2)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.weight(1f).fillMaxSize()
               )
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(3)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -294,10 +294,11 @@ fun CommunityPlaylistCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            AsyncImage(
+            ArtworkImage(
               model = song.thumbnail.resize(544, 544),
               contentDescription = null,
-              modifier = Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)),
+              modifier = Modifier.size(56.dp),
+              shape = RoundedCornerShape(12.dp),
               contentScale = ContentScale.Crop
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -467,7 +468,7 @@ fun DailyDiscoverCard(
     shape = RoundedCornerShape(28.dp)
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-      AsyncImage(
+      ArtworkImage(
         model =
           ImageRequest.Builder(LocalContext.current)
             .data(dailyDiscover.recommendation.thumbnail?.resize(1200, 1200))
@@ -1311,7 +1312,7 @@ fun HomeScreen(
                               }
                             )
                       ) {
-                        AsyncImage(
+                        ArtworkImage(
                           model =
                             ImageRequest.Builder(LocalContext.current)
                               .data(localSong?.thumbnailUrl ?: song.thumbnailUrl)
@@ -1517,7 +1518,7 @@ fun HomeScreen(
                       title = accountName,
                       thumbnail = {
                         if (url != null) {
-                          AsyncImage(
+                          ArtworkImage(
                             model =
                               ImageRequest.Builder(LocalContext.current)
                                 .data(url)
@@ -1525,13 +1526,12 @@ fun HomeScreen(
                                 .diskCacheKey(url)
                                 .crossfade(false)
                                 .build(),
-                            placeholder = painterResource(id = R.drawable.person),
-                            error = painterResource(id = R.drawable.person),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            missingIcon = R.drawable.person,
                             modifier =
-                              Modifier.size(ListThumbnailSize)
-                                .clip(RoundedCornerShape(ThumbnailCornerRadius))
+                              Modifier.size(ListThumbnailSize),
+                            shape = RoundedCornerShape(ThumbnailCornerRadius)
                           )
                         } else {
                           Icon(
@@ -1670,10 +1670,11 @@ fun HomeScreen(
                       recommendation.title.thumbnailUrl?.let { thumbnailUrl ->
                         {
                           val shape = RoundedCornerShape(ThumbnailCornerRadius)
-                          AsyncImage(
+                          ArtworkImage(
                             model = thumbnailUrl,
                             contentDescription = null,
-                            modifier = Modifier.size(ListThumbnailSize).clip(shape)
+                            modifier = Modifier.size(ListThumbnailSize),
+                            shape = shape
                           )
                         }
                       },
@@ -1727,10 +1728,11 @@ fun HomeScreen(
                       sectionData.thumbnail?.let { thumbnailUrl ->
                         {
                           val shape = RoundedCornerShape(ThumbnailCornerRadius)
-                          AsyncImage(
+                          ArtworkImage(
                             model = thumbnailUrl,
                             contentDescription = null,
-                            modifier = Modifier.size(ListThumbnailSize).clip(shape)
+                            modifier = Modifier.size(ListThumbnailSize),
+                            shape = shape
                           )
                         }
                       },

@@ -31,7 +31,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import com.music.innertube.utils.parseCookieString
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
@@ -40,6 +39,7 @@ import echo.music.iad1tya.constants.*
 import echo.music.iad1tya.constants.SavedAccountsKey
 import echo.music.iad1tya.models.AccountData
 import echo.music.iad1tya.ui.component.*
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.viewmodels.AccountSettingsViewModel
@@ -178,11 +178,13 @@ fun AccountSettingsScreen(
                 title = {
                   Row(verticalAlignment = Alignment.CenterVertically) {
                     if (account.avatarUrl.isNotBlank()) {
-                      AsyncImage(
+                      ArtworkImage(
                         model = account.avatarUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(40.dp).clip(CircleShape)
+                        missingIcon = R.drawable.person,
+                        modifier = Modifier.size(40.dp),
+                        shape = CircleShape
                       )
                       Spacer(modifier = Modifier.width(12.dp))
                     }
@@ -262,11 +264,13 @@ fun AccountSettingsScreen(
                 title = {
                   Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isLoggedIn && !accountImageUrl.isNullOrBlank()) {
-                      AsyncImage(
+                      ArtworkImage(
                         model = accountImageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(40.dp).clip(CircleShape)
+                        missingIcon = R.drawable.person,
+                        modifier = Modifier.size(40.dp),
+                        shape = CircleShape
                       )
                       Spacer(modifier = Modifier.width(12.dp))
                     }

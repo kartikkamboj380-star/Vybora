@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
@@ -61,6 +60,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 /**
  * Compact now playing controls docked inside the floating tab bar, mirroring the iOS 26 Apple Music
@@ -228,17 +228,14 @@ fun FloatingMiniPlayer(
             vertical = if (isInline) 4.dp else 8.dp,
           ),
     ) {
-      AsyncImage(
+      ArtworkImage(
         model = resolvedArtwork,
-        placeholder = painterResource(R.drawable.music_note),
-        error = painterResource(R.drawable.music_note),
-        fallback = painterResource(R.drawable.music_note),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier =
           Modifier.size(artSize)
             .clip(RoundedCornerShape(artCornerRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
       )
 
       Spacer(Modifier.width(if (isInline) 8.dp else 12.dp))

@@ -94,6 +94,7 @@ import echo.music.iad1tya.ui.component.AlbumGridItem
 import echo.music.iad1tya.ui.component.AlbumListItem
 import echo.music.iad1tya.ui.component.ArtistGridItem
 import echo.music.iad1tya.ui.component.ArtistListItem
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.AutoPlaylistButton
 import echo.music.iad1tya.ui.component.GridItem
 import echo.music.iad1tya.ui.component.ListItem
@@ -109,7 +110,6 @@ import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.viewmodels.LibraryMixViewModel
-import coil3.compose.AsyncImage
 import java.text.Collator
 import java.time.LocalDateTime
 import java.util.Locale
@@ -571,11 +571,11 @@ fun LibraryMixScreen(
                       tint = Color.White,
                       modifier = Modifier.size(24.dp),
                     )
-                    AsyncImage(
+                    ArtworkImage(
                       model = SPOTIFY_LIKED_SONGS_COVER,
                       contentDescription = null,
                       contentScale = ContentScale.Crop,
-                      modifier = Modifier.fillMaxSize(),
+                      modifier = Modifier.fillMaxSize()
                     )
                   }
                 },
@@ -621,14 +621,14 @@ fun LibraryMixScreen(
                   }
                 },
                 thumbnailContent = {
-                  AsyncImage(
+                  ArtworkImage(
                     model = coverUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                       .size(ListThumbnailSize)
                       .clip(RoundedCornerShape(ThumbnailCornerRadius))
-                      .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                      .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                   )
                 },
                 shape = listItemShape(index + 1, totalPlaylists),
@@ -1013,11 +1013,11 @@ fun LibraryMixScreen(
                       tint = Color.White,
                       modifier = Modifier.size(32.dp),
                     )
-                    AsyncImage(
+                    ArtworkImage(
                       model = SPOTIFY_LIKED_SONGS_COVER,
                       contentDescription = null,
                       contentScale = ContentScale.Crop,
-                      modifier = Modifier.fillMaxSize(),
+                      modifier = Modifier.fillMaxSize()
                     )
                   }
                 },
@@ -1060,14 +1060,14 @@ fun LibraryMixScreen(
                   )
                 },
                 thumbnailContent = {
-                  AsyncImage(
+                  ArtworkImage(
                     model = coverUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                       .fillMaxSize()
                       .clip(RoundedCornerShape(ThumbnailCornerRadius))
-                      .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                      .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                   )
                 },
                 fillMaxWidth = true,
