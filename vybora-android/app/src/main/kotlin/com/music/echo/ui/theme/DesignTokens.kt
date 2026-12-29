@@ -43,7 +43,9 @@ object VyboraSpacing {
  * Vybora's radius scale.
  *
  * These are the only corner radii the app is allowed to use. `VyboraShapes` (see Theme.kt) maps
- * the Material 3 shape slots onto the same ladder, so a card, a sheet and a menu agree.
+ * the Material 3 shape slots onto the same ladder, so a card, a sheet and a menu agree:
+ * `extraSmall` is [md], `small` is [lg], `medium` is [xl], `large` is [xxl] and `extraLarge` is
+ * [pill].
  */
 object VyboraRadius {
   /** Chips, small badges, tiny tiles. */
@@ -52,17 +54,29 @@ object VyboraRadius {
   /** Thumbnails and small tiles. Matches `ThumbnailCornerRadius`. */
   val sm = 10.dp
 
+  /** Small cards and inline surfaces. */
+  val md = 12.dp
+
   /** Cards, list tiles, inputs. */
-  val md = 16.dp
+  val lg = 16.dp
 
   /** Sheets and large panels. */
-  val lg = 20.dp
+  val xl = 20.dp
 
-  /** Full-bleed panels, the player sheet's top corners. */
-  val xl = 24.dp
+  /** Full-bleed panels and the player's hero artwork. */
+  val xxl = 24.dp
 
   /** Pills and fully rounded shapes. */
-  val full = 28.dp
+  val pill = 28.dp
+
+  /**
+   * The inner corner of a split pill button.
+   *
+   * The player's header uses a pill that is split in two by a hairline, so the two halves read as
+   * one control with two actions. The rounded end is a full pill; the inner end is this small
+   * radius, which is what makes the seam look deliberate rather than broken.
+   */
+  val split = 4.dp
 }
 
 /**
@@ -86,11 +100,19 @@ object VyboraIconSize {
  */
 val MinTouchTargetSize: Dp = 48.dp
 
+/**
+ * The size of the icon buttons in a screen header.
+ *
+ * It is the touch-target floor rather than a smaller visual size, so a header button can be
+ * pressed reliably with a thumb; the glyph inside stays small.
+ */
+val HeaderButtonSize: Dp = MinTouchTargetSize
+
 /** The card silhouette used by tiles, banners and panels across the app. */
-val VyboraCardShape: Shape = RoundedCornerShape(VyboraRadius.md)
+val VyboraCardShape: Shape = RoundedCornerShape(VyboraRadius.lg)
 
 /** The pill silhouette used by chips, badges and segmented controls. */
-val VyboraChipShape: Shape = RoundedCornerShape(VyboraRadius.full)
+val VyboraChipShape: Shape = RoundedCornerShape(VyboraRadius.pill)
 
 /** The silhouette used by artwork tiles. */
 val VyboraArtworkShape: Shape = RoundedCornerShape(VyboraRadius.sm)

@@ -1041,7 +1041,7 @@ fun AppearanceSettings(
     Spacer(modifier = Modifier.height(16.dp))
 
     val (thumbnailCornerRadius, onThumbnailCornerRadiusChange) =
-      rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 3f)
+      rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 16f)
 
     var showSensitivityDialog by rememberSaveable { mutableStateOf(false) }
     var showThumbnailCornerRadiusDialog by rememberSaveable { mutableStateOf(false) }

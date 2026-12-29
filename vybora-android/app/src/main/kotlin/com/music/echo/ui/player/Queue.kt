@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -140,6 +141,8 @@ import echo.music.iad1tya.ui.menu.PlayerMenu
 import echo.music.iad1tya.ui.menu.QueueMenu
 import echo.music.iad1tya.ui.menu.SelectionMediaMetadataMenu
 import echo.music.iad1tya.ui.screens.CommentSheet
+import echo.music.iad1tya.ui.theme.HeaderButtonSize
+import echo.music.iad1tya.ui.theme.VyboraRadius
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.makeTimeString
@@ -337,22 +340,23 @@ fun Queue(
                 ),
               ),
         ) {
-          val buttonSize = 42.dp
+          // The same split pill the player's header uses, at the same touch-target size.
+          val buttonSize = HeaderButtonSize
           val iconSize = 24.dp
           val queueShape =
             RoundedCornerShape(
-              topStart = 50.dp,
-              bottomStart = 50.dp,
-              topEnd = 3.dp,
-              bottomEnd = 3.dp
+              topStart = CornerSize(50),
+              bottomStart = CornerSize(50),
+              topEnd = CornerSize(VyboraRadius.split),
+              bottomEnd = CornerSize(VyboraRadius.split)
             )
-          val middleShape = RoundedCornerShape(3.dp)
+          val middleShape = RoundedCornerShape(VyboraRadius.split)
           val repeatShape =
             RoundedCornerShape(
-              topStart = 3.dp,
-              bottomStart = 3.dp,
-              topEnd = 50.dp,
-              bottomEnd = 50.dp
+              topStart = CornerSize(VyboraRadius.split),
+              bottomStart = CornerSize(VyboraRadius.split),
+              topEnd = CornerSize(50),
+              bottomEnd = CornerSize(50)
             )
 
           PlayerQueueButton(

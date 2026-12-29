@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -232,8 +233,11 @@ import echo.music.iad1tya.ui.component.rememberBottomSheetState
 import echo.music.iad1tya.ui.menu.OldPlayerMenu
 import echo.music.iad1tya.ui.menu.PlayerMenu
 import echo.music.iad1tya.ui.screens.settings.DarkMode
+import echo.music.iad1tya.ui.theme.HeaderButtonSize
 import echo.music.iad1tya.ui.theme.PlayerColorExtractor
 import echo.music.iad1tya.ui.theme.PlayerSliderColors
+import echo.music.iad1tya.ui.theme.VyboraRadius
+import echo.music.iad1tya.ui.theme.VyboraSpacing
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.ui.utils.ShowOffsetDialog
 import echo.music.iad1tya.utils.PodcastProgress
@@ -1673,7 +1677,7 @@ fun BottomSheetPlayer(
                   }
                 }
               }
-              Spacer(modifier = Modifier.width(12.dp))
+              Spacer(modifier = Modifier.width(VyboraSpacing.xs))
             }
           } else {
             Spacer(modifier = Modifier.width(0.dp))
@@ -1727,7 +1731,13 @@ fun BottomSheetPlayer(
 
           AnimatedContent(
             targetState = mediaMetadata.title,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = {
+              // The new title rises as the old one leaves, so a song change reads as a change
+              // rather than as the text flickering in place.
+              (slideInVertically(animationSpec = tween(260)) { it / 4 } + fadeIn(tween(220)))
+                togetherWith
+                (slideOutVertically(animationSpec = tween(220)) { -it / 4 } + fadeOut(tween(160)))
+            },
             label = "",
           ) { title ->
             Text(
@@ -1798,11 +1808,15 @@ fun BottomSheetPlayer(
                 mediaMetadata.artists.forEachIndexed { index, artist ->
                   val tag = "artist_${artist.id.orEmpty()}"
                   pushStringAnnotation(tag = tag, annotation = artist.id.orEmpty())
-                  withStyle(SpanStyle(color = TextBackgroundColor, fontSize = 16.sp)) {
+                  withStyle(SpanStyle(color = TextBackgroundColor.copy(alpha = 0.85f))) {
                     append(artist.name)
                   }
                   pop()
-                  if (index != mediaMetadata.artists.lastIndex) append(", ")
+                  if (index != mediaMetadata.artists.lastIndex) {
+                    withStyle(SpanStyle(color = TextBackgroundColor.copy(alpha = 0.5f))) {
+                      append(", ")
+                    }
+                  }
                 }
               }
 
@@ -1816,7 +1830,13 @@ fun BottomSheetPlayer(
                 var clickOffset by remember { mutableStateOf<Offset?>(null) }
                 Text(
                   text = annotatedString,
-                  style = MaterialTheme.typography.titleMedium.copy(color = TextBackgroundColor),
+                  // The artist line sits under the title, so it is a step quieter: the same
+                  // size, a lighter weight and a little less contrast.
+                  style =
+                    MaterialTheme.typography.bodyLarge.copy(
+                      color = TextBackgroundColor,
+                      fontWeight = FontWeight.Medium
+                    ),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
                   onTextLayout = { layoutResult = it },
@@ -1874,29 +1894,30 @@ fun BottomSheetPlayer(
           }
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(VyboraSpacing.xs))
 
         if (useNewPlayerDesign) {
+          // The header's actions are one pill split into three. The rounded ends are a full
+          // pill; the two inner corners are small, so the seam between the halves reads as a
+          // deliberate join rather than a broken shape.
           val shareShape =
             RoundedCornerShape(
-              topStart = 50.dp,
-              bottomStart = 50.dp,
-              topEnd = 3.dp,
-              bottomEnd = 3.dp
+              topStart = CornerSize(50),
+              bottomStart = CornerSize(50),
+              topEnd = CornerSize(VyboraRadius.split),
+              bottomEnd = CornerSize(VyboraRadius.split)
             )
 
           val favShape =
             RoundedCornerShape(
-              topStart = 3.dp,
-              bottomStart = 3.dp,
-              topEnd = 50.dp,
-              bottomEnd = 50.dp
+              topStart = CornerSize(VyboraRadius.split),
+              bottomStart = CornerSize(VyboraRadius.split),
+              topEnd = CornerSize(50),
+              bottomEnd = CornerSize(50)
             )
 
-          val middleShape = RoundedCornerShape(3.dp)
-
           Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
           ) {
             // The music video: the song's own video, playing behind the player while the audio
@@ -1911,7 +1932,7 @@ fun BottomSheetPlayer(
                   contentColor =
                     if (musicVideoEnabled) MaterialTheme.colorScheme.onPrimary else iconButtonColor,
                 ),
-              modifier = Modifier.size(42.dp),
+              modifier = Modifier.size(HeaderButtonSize),
             ) {
               if (musicVideoLoading) {
                 CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
@@ -1935,7 +1956,7 @@ fun BottomSheetPlayer(
                       containerColor = textButtonColor,
                       contentColor = iconButtonColor,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(HeaderButtonSize),
                 ) {
                   Icon(
                     painter =
@@ -1987,7 +2008,7 @@ fun BottomSheetPlayer(
                       containerColor = textButtonColor,
                       contentColor = iconButtonColor,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(HeaderButtonSize),
                 ) {
                   when (download?.state) {
                     Download.STATE_COMPLETED -> {
@@ -2040,7 +2061,7 @@ fun BottomSheetPlayer(
                       containerColor = textButtonColor,
                       contentColor = iconButtonColor,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(HeaderButtonSize),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_horiz),
@@ -2057,7 +2078,7 @@ fun BottomSheetPlayer(
                       containerColor = textButtonColor,
                       contentColor = iconButtonColor,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(HeaderButtonSize),
                 ) {
                   HeartBurstIcon(
                     isLiked = currentSong?.song?.liked == true,
@@ -2303,7 +2324,7 @@ fun BottomSheetPlayer(
           val trackInteractionSource = remember { MutableInteractionSource() }
           val isTrackDragged by trackInteractionSource.collectIsDraggedAsState()
           val isTrackPressed by trackInteractionSource.collectIsPressedAsState()
-          val isTrackActive = (isTrackDragged || isTrackPressed) && !useNewPlayerDesign
+          val isTrackActive = isTrackDragged || isTrackPressed
 
           val trackHeight by
             animateDpAsState(
@@ -2314,6 +2335,19 @@ fun BottomSheetPlayer(
                   stiffness = Spring.StiffnessMedium
                 ),
               label = "trackHeight"
+            )
+
+          // A knob that grows while the track is being scrubbed: it says the control is live
+          // without the thumb jumping around under the finger.
+          val thumbRadius by
+            animateDpAsState(
+              targetValue = if (isTrackActive) 8.dp else 5.dp,
+              animationSpec =
+                spring(
+                  dampingRatio = Spring.DampingRatioMediumBouncy,
+                  stiffness = Spring.StiffnessMedium
+                ),
+              label = "trackThumbRadius"
             )
 
           Slider(
@@ -2345,6 +2379,7 @@ fun BottomSheetPlayer(
               PlayerSliderTrack(
                 sliderState = sliderState,
                 trackHeight = trackHeight,
+                thumbRadius = thumbRadius,
                 colors =
                   PlayerSliderColors.getSliderColors(
                     activeColor =
@@ -2760,8 +2795,9 @@ fun BottomSheetPlayer(
               )
 
             val mainButtonSize = if (showSeekButtons) 58.dp else 88.dp
-            val mainButtonSquircle = RoundedCornerShape(if (showSeekButtons) 18.dp else 26.dp)
-            val seekButtonSquircle = RoundedCornerShape(15.dp)
+            val mainButtonSquircle =
+              RoundedCornerShape(if (showSeekButtons) VyboraRadius.lg else VyboraRadius.pill)
+            val seekButtonSquircle = RoundedCornerShape(VyboraRadius.lg)
 
             Row(
               horizontalArrangement = if (showSeekButtons) Arrangement.SpaceEvenly else Arrangement.Center,
@@ -3410,7 +3446,7 @@ fun InlineLyricsView(
   }
 
   Box(
-    modifier = modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
+    modifier = modifier.fillMaxSize().clip(RoundedCornerShape(VyboraRadius.md)),
     contentAlignment = Alignment.Center
   ) {
     when {
@@ -3418,24 +3454,35 @@ fun InlineLyricsView(
         ContainedLoadingIndicator()
       }
       lyrics == LyricsEntity.LYRICS_NOT_FOUND -> {
-        Text(
-          text = stringResource(R.string.lyrics_not_found),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-          textAlign = TextAlign.Center
-        )
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          modifier = Modifier.padding(horizontal = 32.dp),
+        ) {
+          Icon(
+            painter = painterResource(R.drawable.music_note),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+            modifier = Modifier.size(34.dp),
+          )
+          Spacer(Modifier.height(VyboraSpacing.md))
+          Text(
+            text = stringResource(R.string.lyrics_not_found),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+            textAlign = TextAlign.Center
+          )
+        }
       }
       else -> {
         val lyricsContent: @Composable () -> Unit = {
           Lyrics(
             sliderPositionProvider = positionProvider,
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = VyboraSpacing.xl),
             showLyrics = showLyrics
           )
         }
         ProvideTextStyle(
-          value =
-            MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, textAlign = TextAlign.Center)
+          value = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)
         ) {
           lyricsContent()
         }
