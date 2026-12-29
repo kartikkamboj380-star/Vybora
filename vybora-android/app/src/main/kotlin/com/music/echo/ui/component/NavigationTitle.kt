@@ -18,13 +18,17 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,6 +42,7 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.theme.MinTouchTargetSize
 import echo.music.iad1tya.ui.theme.VyboraRadius
 import echo.music.iad1tya.ui.theme.VyboraSpacing
+import echo.music.iad1tya.ui.theme.VyboraTween
 
 /**
  * The section header used by the home screen, the library and search.
@@ -55,6 +60,10 @@ fun NavigationTitle(
   onClick: (() -> Unit)? = null,
   onPlayAllClick: (() -> Unit)? = null,
 ) {
+  // A soft fade on enter. Section headers appear on about forty screens, so this one animation is
+  // most of the app's first-impression rhythm; it runs once on entry and stays put afterwards.
+  val enterAlpha = remember { Animatable(0f) }
+  LaunchedEffect(Unit) { enterAlpha.animateTo(1f, animationSpec = VyboraTween.normal) }
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(VyboraSpacing.sm),
@@ -64,6 +73,7 @@ fun NavigationTitle(
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clickable(enabled = onClick != null) { onClick?.invoke() }
         .padding(horizontal = VyboraSpacing.md, vertical = VyboraSpacing.xs)
+        .graphicsLayer { alpha = enterAlpha.value }
   ) {
     thumbnail?.invoke()
 

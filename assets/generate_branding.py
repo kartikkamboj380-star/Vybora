@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate Vybora branding assets for the README and the marketing site.
 
-Regenerates the crafted assets (logo, banner, feature showcase, social preview
-and the labelled concept-artwork phone frames) from the concept images in this
-directory. The four `concept-*.png` device previews are AI-generated concept
-artwork, NOT captured from a device, and every framed mockup carries a visible
-"CONCEPT ARTWORK" badge so it can never be mistaken for a real screenshot.
+Regenerates the crafted assets (logo, banner, feature showcase, social preview)
+and the presentation frames for the real device screenshots in this directory.
+The `shot-*.png` files are actual captures from a device; the `screen-*.png`
+frames add a phone bezel and a REAL DEVICE CAPTURE badge for presentation. The
+frame and badge are presentation only — the picture inside is a genuine capture.
 
 Usage:
     python3 assets/generate_branding.py
@@ -338,16 +338,20 @@ def make_social_preview() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Concept-artwork phone frames
+# Real device screenshots — framed for presentation
 # ---------------------------------------------------------------------------
 
-def make_mockup_frame(concept_path: Path, out_path: Path, caption: str) -> None:
-    """Frame a concept image in a phone bezel and badge it as concept artwork."""
-    concept = Image.open(concept_path).convert("RGB")
+def make_screenshot_frame(shot_path: Path, out_path: Path, caption: str) -> None:
+    """Frame a real device capture in a phone bezel with a REAL DEVICE CAPTURE badge.
+
+    The screenshot inside is an actual capture from a device — the frame and badge are pure
+    presentation, and are labelled as such so the image can never be mistaken for concept art.
+    """
+    shot = Image.open(shot_path).convert("RGB")
     screen_w = 640
-    scale = screen_w / concept.width
-    screen_h = int(concept.height * scale)
-    concept = concept.resize((screen_w, screen_h), Image.LANCZOS)
+    scale = screen_w / shot.width
+    screen_h = int(shot.height * scale)
+    shot = shot.resize((screen_w, screen_h), Image.LANCZOS)
 
     bezel = 34
     margin = 46
@@ -376,17 +380,17 @@ def make_mockup_frame(concept_path: Path, out_path: Path, caption: str) -> None:
     # Screen.
     sx, sy = ox + bezel, oy + bezel
     d.rounded_rectangle([sx, sy, sx + screen_w, sy + screen_h], radius=radius - 18, fill=(0, 0, 0, 255))
-    img.paste(concept, (sx, sy))
+    img.paste(shot, (sx, sy))
     # Screen sheen.
     sheen = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
     ImageDraw.Draw(sheen).polygon(
         [(sx, sy), (sx + screen_w, sy), (sx + screen_w, sy + screen_h * 0.35), (sx, sy + screen_h * 0.55)],
-        fill=(255, 255, 255, 26))
+        fill=(255, 255, 255, 22))
     img.alpha_composite(sheen.filter(ImageFilter.GaussianBlur(40)))
 
-    # CONCEPT ARTWORK badge.
+    # REAL DEVICE CAPTURE badge.
     badge_f = font(FONT_BOLD, 26)
-    badge = "CONCEPT ARTWORK"
+    badge = "REAL DEVICE CAPTURE"
     bw = d.textlength(badge, font=badge_f) + 52
     d.rounded_rectangle([ox, oy + outer_h + 34, ox + bw, oy + outer_h + 78], radius=22,
                         fill=DEEP + (235,))
@@ -398,15 +402,15 @@ def make_mockup_frame(concept_path: Path, out_path: Path, caption: str) -> None:
     img.convert("RGB").save(out_path, optimize=True)
 
 
-def make_mockups() -> None:
+def make_screenshot_frames() -> None:
     jobs = [
-        ("concept-home.png", "mockup-home.png", "Home"),
-        ("concept-nowplaying.png", "mockup-nowplaying.png", "Now Playing"),
-        ("concept-library.png", "mockup-library.png", "Library"),
-        ("concept-playlist.png", "mockup-playlist.png", "Playlist"),
+        ("shot-home.png", "screen-home.png", "Home"),
+        ("shot-nowplaying.png", "screen-nowplaying.png", "Now Playing"),
+        ("shot-library.png", "screen-library.png", "Library"),
+        ("shot-playlist.png", "screen-playlist.png", "Playlist"),
     ]
     for src, dst, caption in jobs:
-        make_mockup_frame(ASSETS / src, ASSETS / dst, caption)
+        make_screenshot_frame(ASSETS / src, ASSETS / dst, caption)
 
 
 def main() -> None:
@@ -414,7 +418,7 @@ def main() -> None:
     make_banner()
     make_feature_showcase()
     make_social_preview()
-    make_mockups()
+    make_screenshot_frames()
     for p in sorted(ASSETS.glob("*.png")):
         print(f"{p.name}: {p.stat().st_size / 1024:.0f} KiB")
 
