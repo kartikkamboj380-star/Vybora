@@ -22,6 +22,33 @@ Use the correct semantic color roles as defined by our theme:
 
 ---
 
+## 1b. Shape, Size and Spacing Tokens
+
+Two files own the numbers, and screens should read them rather than inventing new ones:
+
+- **`ui/theme/Theme.kt` → `VyboraShapes`** — the single Material 3 shape scale:
+  `extraSmall 12dp`, `small 16dp`, `medium 20dp`, `large 24dp`, `extraLarge 28dp`.
+  Before this existed, only `extraSmall` was overridden (to 24dp) and everything else silently kept
+  the M3 defaults (8/12/16), so menus, chips and cards from different screens disagreed about radii.
+  Components that ask `MaterialTheme.shapes.*` now get one monotonic scale.
+- **`core/…/constants/Dimensions.kt`** — the layout rhythm used by every list and grid:
+  `ListItemHeight 68dp`, `ListThumbnailSize 52dp`, `ThumbnailCornerRadius 10dp`,
+  `GridThumbnailHeight 136dp`, `SmallGridThumbnailHeight 112dp`, plus the player, toolbar and sheet
+  heights. Change a list row in one place, not in each screen.
+
+**Spacing rhythm:** 4dp base, 8/12/16 as the common steps, 16dp side padding for screen content and
+section headers, 24dp between logical blocks. Rows keep 68dp height so a 52dp thumbnail has 8dp of
+breathing room above and below.
+
+**Empty states:** use `EmptyPlaceholder(icon, text, supportingText = …, action = …)`. It renders a
+soft tonal disc (96dp) around a 40dp icon, the message in `titleMedium` semibold, and centres a
+paragraph capped at 320dp. Do not hand-roll a Column of icon + text on a new screen.
+
+**Section headers:** `NavigationTitle` is sentence case, `titleMedium` bold, `onSurface`, 16dp side
+padding, with an optional 32dp "Play all" pill. Do not reintroduce uppercase section titles.
+
+---
+
 ## 2. Liquid Glass System (Glassmorphism)
 
 A signature part of Vybora's design is the **Liquid Glass** effect, which provides high-quality blur, refraction, and translucency to navigation bars, headers, and media players.

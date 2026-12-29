@@ -405,6 +405,21 @@ The now-playing screen can play the song's music video behind the player while t
 - **Lifecycle:** the picture stops with the screen (`ON_STOP` pauses it) while the music goes on.
 - **UI:** a 42dp `FilledIconButton` in the player control row, next to the download button, using `R.drawable.ic_music_video`. Off is the row's normal button colours, on is `primary`/`onPrimary`, and while the video is being looked up the button shows the `CircularWavyProgressIndicator`. The choice is persisted in `MusicVideoEnabledKey`.
 
+## Design tokens (read these before styling a screen)
+
+- `ui/theme/Theme.kt` → `VyboraShapes` is the only Material 3 shape scale (12/16/20/24/28dp).
+  `MaterialTheme.shapes.*` must resolve to it; do not pass a hand-rolled `RoundedCornerShape` for a
+  standard surface.
+- `core/…/constants/Dimensions.kt` owns list/grid/player/bar sizes (`ListItemHeight 68dp`,
+  `ListThumbnailSize 52dp`, `ThumbnailCornerRadius 10dp`, grid thumbnails 112/136dp). A new list row
+  reads these tokens instead of hardcoding a height.
+- Empty states go through `EmptyPlaceholder` (tonal disc + centred paragraph, optional supporting
+  line and action). Section headers go through `NavigationTitle` (sentence case, bold, 16dp side
+  padding, 32dp "Play all" pill).
+- Transport controls carry TalkBack labels via `stringResource` (`previous_song`, `next_song`,
+  `play`, `pause`, `replay`, `mute`, `unmute`) and `ResizableIconButton(contentDescription = …)`.
+  A new icon-only control must have a label.
+
 ## Security and privacy configuration
 
 Three files in `app/src/main/res/xml/` are part of the privacy contract, not decoration. Keep them in
