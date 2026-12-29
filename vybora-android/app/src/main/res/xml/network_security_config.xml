@@ -2,8 +2,7 @@
 <!--
   Network security policy.
 
-  Why cleartext is still permitted in the base config
-  --------------------------------------------------
+  Why cleartext is still permitted in the base config:
   Vybora can talk to servers the user owns: Jellyfin, Navidrome/Subsonic and custom
   Listen Together servers. Those very often run as plain HTTP on a LAN address
   (http://192.168.1.20:8096), and a self-hosted friend's server is not a thing we can
@@ -12,8 +11,7 @@
   between "self-hosted servers over plain HTTP keep working" and "they break". We keep
   them working.
 
-  What is tightened instead
-  -------------------------
+  What is tightened instead:
   Every service the app itself talks to is explicitly pinned to TLS below. Those domains
   refuse cleartext even if a URL is ever built with http:// by mistake, which is the
   realistic downgrade risk for the parts of the app we control. Public endpoints use
