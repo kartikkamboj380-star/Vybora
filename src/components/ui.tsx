@@ -125,14 +125,3 @@ export function GhostLink({
   );
 }
 
-/** Screenshot-shaped placeholder that is explicitly labelled, never a fake UI. */
-export function ScreenshotSlot({ label }: { label: string }) {
-  return (
-    <figure className="overflow-hidden rounded-2xl border border-dashed border-line bg-surface/40">
-      <div className="flex aspect-[9/19] flex-col items-center justify-center gap-2 p-4 text-center">
-        <span className="font-mono text-[10px] tracking-[0.2em] text-text-dim uppercase">TODO</span>
-        <figcaption className="text-xs font-medium text-text-muted">{label}</figcaption>
-      </div>
-    </figure>
-  );
-}
