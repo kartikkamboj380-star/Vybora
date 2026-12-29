@@ -28,7 +28,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
 import echo.music.iad1tya.spotify.SpotifyAuth
@@ -38,6 +37,7 @@ import echo.music.iad1tya.spotifyimport.SpotifyImportSourceUi
 import echo.music.iad1tya.spotifyimport.SpotifyImportSummaryUi
 import echo.music.iad1tya.spotifyimport.SpotifyImportUiState
 import echo.music.iad1tya.spotifyimport.SpotifyImportViewModel
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
@@ -805,10 +805,10 @@ private fun SpotifySourceThumbnail(source: SpotifyImportSourceUi) {
     contentAlignment = Alignment.Center,
   ) {
     if (!source.thumbnailUrl.isNullOrBlank()) {
-      AsyncImage(
+      ArtworkImage(
         model = source.thumbnailUrl,
         contentDescription = null,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
       )
     } else {
       Icon(

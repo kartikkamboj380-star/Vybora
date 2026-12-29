@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -140,7 +141,7 @@ fun LocalSearchScreen(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
               Modifier.fillMaxWidth()
-                .height(ListItemHeight)
+                .heightIn(min = ListItemHeight)
                 .clickable { viewModel.filter.value = filter }
                 .padding(start = 12.dp, end = 18.dp),
           ) {
@@ -198,7 +199,7 @@ fun LocalSearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               },

@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -69,7 +70,6 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import coil3.SingletonImageLoader
-import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import echo.music.iad1tya.LocalListenTogetherManager
@@ -91,6 +91,7 @@ import echo.music.iad1tya.constants.ThumbnailCornerRadiusKey
 import echo.music.iad1tya.echomusiccanvas.echomusicCanvasProvider
 import echo.music.iad1tya.extensions.metadata
 import echo.music.iad1tya.listentogether.RoomRole
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.utils.isLocalMediaId
 import echo.music.iad1tya.utils.rememberEnumPreference
@@ -102,6 +103,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 @Immutable
 data class ThumbnailDimensions(
@@ -132,7 +134,7 @@ private fun calculateThumbnailDimensions(
     itemWidth = containerWidth,
     containerSize = containerWidth,
     thumbnailSize = effectiveSize,
-    cornerRadius = cornerRadius * 2
+    cornerRadius = cornerRadius
   )
 }
 
@@ -275,7 +277,7 @@ fun Thumbnail(
     )
   val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
   val playerBackground = playerBackgroundPref
-  val thumbnailCornerRadius by rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 3f)
+  val thumbnailCornerRadius by rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 16f)
 
   val textBackgroundColor = getTextColor(playerBackground)
 
@@ -642,17 +644,33 @@ private fun ThumbnailItem(
         },
     contentAlignment = Alignment.Center
   ) {
+    // The hero artwork gets a soft drop shadow so it reads as a physical sleeve standing on the
+    // background rather than a flat rectangle painted on it. The rotating shape skips it: a
+    // shadow that follows a spinning clover looks like a mistake.
+    val artworkShape =
+      if (rotatingThumbnail) {
+        MaterialShapes.Clover8Leaf.toShape()
+      } else {
+        RoundedCornerShape(dimensions.cornerRadius)
+      }
     Box(
       modifier =
         Modifier.size(dimensions.thumbnailSize)
           .graphicsLayer { rotationZ = rotation }
-          .clip(
+          .then(
             if (rotatingThumbnail) {
-              MaterialShapes.Clover8Leaf.toShape()
+              Modifier
             } else {
-              RoundedCornerShape(dimensions.cornerRadius)
+              Modifier.shadow(
+                elevation = 24.dp,
+                shape = artworkShape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.6f),
+                spotColor = Color.Black.copy(alpha = 0.6f)
+              )
             }
           )
+          .clip(artworkShape)
           .graphicsLayer { rotationZ = -rotation }
     ) {
       if (hidePlayerThumbnail) {
@@ -876,18 +894,10 @@ private fun ThumbnailImage(
 ) {
   Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
     var currentUrl by remember(artworkUri) { mutableStateOf(artworkUri) }
-    AsyncImage(
-      model =
-        ImageRequest.Builder(LocalContext.current)
-          .data(currentUrl)
-          .memoryCachePolicy(CachePolicy.ENABLED)
-          .diskCachePolicy(CachePolicy.ENABLED)
-          .networkCachePolicy(CachePolicy.ENABLED)
-          .build(),
+    ArtworkImage(
+      model = rememberArtworkRequest(currentUrl, width = null),
       contentDescription = null,
       contentScale = if (cropArtwork) ContentScale.Crop else ContentScale.Fit,
-      error = painterResource(R.drawable.ic_launcher_nobg),
-      fallback = painterResource(R.drawable.ic_launcher_nobg),
       onError = {
         val url = currentUrl
         if (url != null && url.contains("maxresdefault.jpg")) {

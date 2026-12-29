@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -94,7 +95,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
-import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -121,12 +121,15 @@ import echo.music.iad1tya.listentogether.ListenTogetherManager
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.CastConnectionHandler
 import echo.music.iad1tya.playback.PlayerConnection
+import echo.music.iad1tya.ui.component.ArtworkImage
+import echo.music.iad1tya.ui.component.ArtworkPlaceholderStyle
 import echo.music.iad1tya.ui.component.GlassComponent
 import echo.music.iad1tya.ui.component.HeartBurstIcon
 import echo.music.iad1tya.ui.component.Icon as MIcon
 import echo.music.iad1tya.ui.component.LocalGlassEffectConfig
 import echo.music.iad1tya.ui.component.isGlassSupported
 import echo.music.iad1tya.ui.component.liquidGlass
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.theme.PlayerColorExtractor
 import echo.music.iad1tya.utils.rememberEnumPreference
@@ -240,7 +243,7 @@ fun MiniPlayer(
       modifier =
         modifier
           .fillMaxWidth()
-          .height(MiniPlayerHeight)
+          .heightIn(min = MiniPlayerHeight)
           .padding(horizontal = 16.dp, vertical = 8.dp),
       contentAlignment = Alignment.Center
     ) {
@@ -395,7 +398,7 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = 340.dp)
-        .height(MiniPlayerHeight)
+        .heightIn(min = MiniPlayerHeight)
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .padding(horizontal = 12.dp)
         .let { baseModifier ->
@@ -462,7 +465,7 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
             if (isTabletLandscape) Modifier.width(480.dp).align(Alignment.Center)
             else Modifier.fillMaxWidth()
           )
-          .height(MiniPlayerHeight)
+          .heightIn(min = MiniPlayerHeight)
           .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
           .let { m ->
             val shape = RoundedCornerShape(percent = 50)
@@ -594,11 +597,12 @@ private fun NewMiniPlayerThumbnail(
           .border(1.dp, outlineColor.copy(alpha = 0.3f), CircleShape)
     ) {
       mediaMetadata?.let { metadata ->
-        AsyncImage(
-          model = ImageRequest.Builder(LocalContext.current).data(metadata.thumbnailUrl).build(),
+        ArtworkImage(
+          model = rememberArtworkRequest(metadata.thumbnailUrl, width = null),
           contentDescription = null,
           contentScale = ContentScale.Crop,
-          modifier = Modifier.fillMaxSize().clip(CircleShape)
+          modifier = Modifier.fillMaxSize(),
+          shape = CircleShape
         )
       }
     }
@@ -742,7 +746,7 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = 340.dp)
-        .height(MiniPlayerHeight)
+        .heightIn(min = MiniPlayerHeight)
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
         .background(
@@ -845,7 +849,10 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         enabled = canSkipNext && !isListenTogetherGuest,
         onClick = if (isListenTogetherGuest) ({}) else ({ playerConnection.seekToNext() }),
       ) {
-        Icon(painter = painterResource(R.drawable.skip_next), contentDescription = null)
+        Icon(
+          painter = painterResource(R.drawable.skip_next),
+          contentDescription = stringResource(R.string.next_song)
+        )
       }
     }
 
@@ -941,11 +948,12 @@ private fun LegacyMiniMediaInfo(
     ) {
       Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
 
-      AsyncImage(
-        model = ImageRequest.Builder(LocalContext.current).data(mediaMetadata.thumbnailUrl).build(),
+      ArtworkImage(
+        model = rememberArtworkRequest(mediaMetadata.thumbnailUrl, width = null),
         contentDescription = null,
         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(ThumbnailCornerRadius)),
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(ThumbnailCornerRadius)
       )
 
       androidx.compose.animation.AnimatedVisibility(
@@ -1103,7 +1111,7 @@ private fun MiniPlayerBackgroundLayer(
   when (style) {
     PlayerBackgroundStyle.BLUR -> {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        AsyncImage(
+        ArtworkImage(
           model =
             ImageRequest.Builder(context)
               .data(mediaMetadata?.thumbnailUrl)
@@ -1112,6 +1120,7 @@ private fun MiniPlayerBackgroundLayer(
               .build(),
           contentDescription = null,
           contentScale = ContentScale.Crop,
+          placeholderStyle = ArtworkPlaceholderStyle.None,
           modifier = Modifier.fillMaxSize().blur(30.dp)
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
@@ -1214,7 +1223,7 @@ private fun MiniPlayerBackgroundLayer(
           }
       ) {
         val matrix = remember { ColorMatrix().apply { setToSaturation(1.6f) } }
-        AsyncImage(
+        ArtworkImage(
           model =
             ImageRequest.Builder(context)
               .data(mediaMetadata?.thumbnailUrl)
@@ -1224,6 +1233,7 @@ private fun MiniPlayerBackgroundLayer(
           contentDescription = null,
           contentScale = ContentScale.Crop,
           colorFilter = ColorFilter.colorMatrix(matrix),
+          placeholderStyle = ArtworkPlaceholderStyle.None,
           modifier = Modifier.fillMaxSize().blur(40.dp).graphicsLayer { rotationZ = rotation.value }
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
@@ -1273,7 +1283,7 @@ private fun MiniPlayerControls(
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_previous),
-        contentDescription = null,
+        contentDescription = stringResource(R.string.previous_song),
         tint = onSurfaceColor,
         modifier = Modifier.size(20.dp)
       )

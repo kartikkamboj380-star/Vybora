@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,15 +71,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.zIndex
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
@@ -159,7 +157,7 @@ inline fun ListItem(
             }
         )
         .then(modifier)
-        .height(ListItemHeight)
+        .heightIn(min = ListItemHeight)
   ) {
     Box(
       modifier = Modifier.padding(start = 12.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
@@ -191,8 +189,8 @@ inline fun ListItem(
     Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
       Text(
         text = title,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
       )
@@ -229,8 +227,8 @@ fun ListItem(
       if (subtitle != null) {
         Text(
           text = subtitle,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.secondary,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis
         )
@@ -271,7 +269,7 @@ fun ListItem(
       if (!subtitle.isNullOrEmpty()) {
         Text(
           text = subtitle,
-          color = MaterialTheme.colorScheme.secondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           style = MaterialTheme.typography.bodySmall,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis
@@ -351,7 +349,7 @@ fun GridItem(
       Text(
         text = title,
         style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Start,
@@ -362,7 +360,9 @@ fun GridItem(
       Text(
         text = subtitle,
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.secondary,
+        // The same tone the list rows use for their subtitle, so a grid and a list of the same
+        // content read as the same thing.
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
@@ -542,16 +542,11 @@ fun ArtistListItem(
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
     badges = badges,
     thumbnailContent = {
-      AsyncImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(artist.artist.thumbnailUrl?.resize(544, 544))
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+      ArtworkImage(
+        model = rememberArtworkRequest(artist.artist.thumbnailUrl),
         contentDescription = null,
-        modifier = Modifier.size(ListThumbnailSize).clip(RoundedCornerShape(ThumbnailCornerRadius)),
+        modifier = Modifier.size(ListThumbnailSize),
+        shape = RoundedCornerShape(ThumbnailCornerRadius)
       )
     },
     trailingContent = trailingContent,
@@ -577,17 +572,12 @@ fun ArtistGridItem(
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
     badges = badges,
     thumbnailContent = {
-      AsyncImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(artist.artist.thumbnailUrl?.resize(544, 544))
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+      ArtworkImage(
+        model = rememberArtworkRequest(artist.artist.thumbnailUrl),
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(ThumbnailCornerRadius))
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(ThumbnailCornerRadius)
       )
     },
     fillMaxWidth = fillMaxWidth,
@@ -1365,17 +1355,12 @@ fun ItemThumbnail(
     modifier = modifier.fillMaxSize().aspectRatio(thumbnailRatio).clip(shape)
   ) {
     if (albumIndex == null) {
-      AsyncImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(thumbnailUrl?.resize(544, 544))
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+      ArtworkImage(
+        model = rememberArtworkRequest(thumbnailUrl),
         contentDescription = null,
         contentScale = if (cropAlbumArt || forceCrop) ContentScale.Crop else ContentScale.Fit,
-        modifier = Modifier.fillMaxWidth().clip(shape)
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape
       )
     }
 
@@ -1433,14 +1418,8 @@ fun LocalThumbnail(
     contentAlignment = Alignment.Center,
     modifier = modifier.aspectRatio(thumbnailRatio).clip(shape)
   ) {
-    AsyncImage(
-      model =
-        ImageRequest.Builder(LocalContext.current)
-          .data(thumbnailUrl)
-          .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-          .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-          .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-          .build(),
+    ArtworkImage(
+      model = rememberArtworkRequest(thumbnailUrl, width = null),
       contentDescription = null,
       contentScale = if (cropAlbumArt || forceCrop) ContentScale.Crop else ContentScale.Fit,
       modifier = Modifier.fillMaxSize()
@@ -1529,42 +1508,47 @@ fun PlaylistThumbnail(
         placeHolder()
       }
     1 ->
-      AsyncImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(thumbnails[0].resize(544, 544))
-            .apply {}
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+      ArtworkImage(
+        model = rememberArtworkRequest(thumbnails[0]),
         contentDescription = null,
         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-        placeholder = painterResource(R.drawable.ic_launcher_nobg),
-        error = painterResource(R.drawable.ic_launcher_nobg),
-        modifier = Modifier.size(size).clip(shape)
+        modifier = Modifier.size(size),
+        shape = shape
       )
-    else ->
+    else -> {
+      // The four tiles are requested once for the whole mosaic rather than once per tile, so
+      // the request objects stay stable while the row scrolls.
+      val topLeft = rememberArtworkRequest(thumbnails.getOrNull(0))
+      val topRight = rememberArtworkRequest(thumbnails.getOrNull(1))
+      val bottomLeft = rememberArtworkRequest(thumbnails.getOrNull(2))
+      val bottomRight = rememberArtworkRequest(thumbnails.getOrNull(3))
       Box(modifier = Modifier.size(size).clip(shape)) {
-        listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
-          .fastForEachIndexed { index, alignment ->
-            AsyncImage(
-              model =
-                ImageRequest.Builder(LocalContext.current)
-                  .data(thumbnails.getOrNull(index)?.resize(544, 544))
-                  .apply {}
-                  .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-                  .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-                  .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-                  .build(),
-              contentDescription = null,
-              contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-              placeholder = painterResource(R.drawable.ic_launcher_nobg),
-              error = painterResource(R.drawable.ic_launcher_nobg),
-              modifier = Modifier.align(alignment).size(size / 2)
-            )
-          }
+        ArtworkImage(
+          model = topLeft,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.TopStart).size(size / 2)
+        )
+        ArtworkImage(
+          model = topRight,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.TopEnd).size(size / 2)
+        )
+        ArtworkImage(
+          model = bottomLeft,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.BottomStart).size(size / 2)
+        )
+        ArtworkImage(
+          model = bottomRight,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.BottomEnd).size(size / 2)
+        )
       }
+    }
   }
 }
 
@@ -1747,11 +1731,18 @@ private fun reset(offset: MutableState<Float>, scope: CoroutineScope) {
 data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 object Icon {
+  /**
+   * The badge icons next to a title.
+   *
+   * They carry state that is not in the text - liked, saved, downloaded - so they are labelled
+   * rather than left silent. A screen reader user should hear the same facts a sighted user
+   * reads off the badge.
+   */
   @Composable
   fun Favorite() {
     Icon(
       painter = painterResource(R.drawable.favorite),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.liked),
       tint = MaterialTheme.colorScheme.error,
       modifier = Modifier.size(18.dp).padding(end = 2.dp)
     )
@@ -1761,7 +1752,7 @@ object Icon {
   fun Library() {
     Icon(
       painter = painterResource(R.drawable.library_add_check),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.badge_in_library),
       modifier = Modifier.size(18.dp).padding(end = 2.dp)
     )
   }
@@ -1772,7 +1763,7 @@ object Icon {
       STATE_COMPLETED ->
         Icon(
           painter = painterResource(R.drawable.offline),
-          contentDescription = null,
+          contentDescription = stringResource(R.string.badge_downloaded),
           modifier = Modifier.size(18.dp).padding(end = 2.dp)
         )
       STATE_QUEUED,
@@ -1789,7 +1780,7 @@ object Icon {
   fun Explicit(tint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current) {
     Icon(
       painter = painterResource(R.drawable.explicit),
-      contentDescription = null,
+      contentDescription = stringResource(R.string.explicit),
       tint = tint,
       modifier = Modifier.size(18.dp).padding(end = 2.dp)
     )

@@ -18,7 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.music.innertube.utils.parseCookieString
 import echo.music.iad1tya.BuildConfig
 import echo.music.iad1tya.R
@@ -28,6 +27,7 @@ import echo.music.iad1tya.constants.AudioQualityKey
 import echo.music.iad1tya.constants.InnerTubeCookieKey
 import echo.music.iad1tya.constants.UseLoginForBrowse
 import echo.music.iad1tya.constants.YtmSyncKey
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.utils.rememberEnumPreference
@@ -93,11 +93,12 @@ fun SettingDialoge(
                 trailingContent =
                   if (isLoggedIn && !accountImageUrl.isNullOrBlank()) {
                     {
-                      AsyncImage(
+                      ArtworkImage(
                         model = accountImageUrl,
                         contentDescription = "Profile Photo",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(40.dp).clip(CircleShape)
+                        modifier = Modifier.size(40.dp),
+                        shape = CircleShape
                       )
                     }
                   } else null,

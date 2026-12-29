@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.models.SongItem
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
@@ -58,14 +57,14 @@ fun LazyListScope.podcastHome(
           Column(
             Modifier.width(120.dp).clickable { navController.navigate("online_playlist/$browseId") }
           ) {
-            AsyncImage(
+            ArtworkImage(
               model = show.playlist.thumbnailUrl ?: show.thumbnails.firstOrNull(),
               contentDescription = null,
               contentScale = ContentScale.Crop,
               modifier =
                 Modifier.fillMaxWidth()
-                  .aspectRatio(1f)
-                  .clip(RoundedCornerShape(ThumbnailCornerRadius)),
+                  .aspectRatio(1f),
+              shape = RoundedCornerShape(ThumbnailCornerRadius)
             )
             Text(
               text = show.playlist.name,

@@ -24,7 +24,8 @@ fun PlayerSliderTrack(
   sliderState: SliderState,
   modifier: Modifier = Modifier,
   colors: SliderColors = SliderDefaults.colors(),
-  trackHeight: Dp = 10.dp
+  trackHeight: Dp = 10.dp,
+  thumbRadius: Dp = 0.dp
 ) {
   val inactiveTrackColor = colors.inactiveTrackColor
   val activeTrackColor = colors.activeTrackColor
@@ -32,20 +33,37 @@ fun PlayerSliderTrack(
   val activeTickColor = colors.activeTickColor
   val valueRange = sliderState.valueRange
   Canvas(modifier.fillMaxWidth().height(trackHeight)) {
-    drawTrack(
-      stepsToTickFractions(sliderState.steps),
-      0f,
+    val activeRangeEnd =
       calcFraction(
         valueRange.start,
         valueRange.endInclusive,
         sliderState.value.coerceIn(valueRange.start, valueRange.endInclusive)
-      ),
+      )
+    drawTrack(
+      stepsToTickFractions(sliderState.steps),
+      0f,
+      activeRangeEnd,
       inactiveTrackColor,
       activeTrackColor,
       inactiveTickColor,
       activeTickColor,
       trackHeight
     )
+    if (thumbRadius > 0.dp) {
+      // The knob is drawn on the track rather than as the slider's own thumb, so the layout
+      // never shifts when the artwork changes and the value can sit exactly on the line.
+      val isRtl = layoutDirection == LayoutDirection.Rtl
+      val sliderLeft = Offset(0f, center.y)
+      val sliderRight = Offset(size.width, center.y)
+      val sliderStart = if (isRtl) sliderRight else sliderLeft
+      val sliderEnd = if (isRtl) sliderLeft else sliderRight
+      val knobX = lerp(sliderStart, sliderEnd, activeRangeEnd).x
+      drawCircle(
+        color = activeTrackColor,
+        center = Offset(knobX, center.y),
+        radius = thumbRadius.toPx()
+      )
+    }
   }
 }
 

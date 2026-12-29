@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.constants.NavigationBarAnimationSpec
+import echo.music.iad1tya.ui.theme.VyboraRadius
 import kotlin.math.pow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -95,7 +96,7 @@ fun BottomSheet(
           )
         }
         .graphicsLayer {
-          val cornerRadius = if (!state.isExpanded) 16.dp.toPx() else 0f
+          val cornerRadius = if (!state.isExpanded) VyboraRadius.lg.toPx() else 0f
           shape = RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)
           clip = true
         }

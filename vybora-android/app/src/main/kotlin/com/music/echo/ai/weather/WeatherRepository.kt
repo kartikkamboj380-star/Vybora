@@ -1,14 +1,14 @@
 package echo.music.iad1tya.ai.weather
 
+import echo.music.iad1tya.utils.SharedHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import timber.log.Timber
 
 object WeatherRepository {
-  private val client = OkHttpClient()
+  private val client = SharedHttp.client
 
   suspend fun fetchWeather(latitude: Double, longitude: Double): Result<WeatherInfo> =
     withContext(Dispatchers.IO) {

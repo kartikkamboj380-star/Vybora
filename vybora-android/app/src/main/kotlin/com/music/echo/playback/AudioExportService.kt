@@ -22,6 +22,7 @@ import echo.music.iad1tya.constants.AudioQuality
 import echo.music.iad1tya.constants.ExportProgressKey
 import echo.music.iad1tya.constants.ExportedSongIdsKey
 import echo.music.iad1tya.constants.ExportingSongIdsKey
+import echo.music.iad1tya.utils.SharedHttp
 import echo.music.iad1tya.utils.YTPlayerUtils
 import echo.music.iad1tya.utils.YTPlayerUtils.PlaybackData
 import echo.music.iad1tya.utils.dataStore
@@ -42,13 +43,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import timber.log.Timber
 
 class AudioExportService : Service() {
   private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-  private val httpClient = OkHttpClient()
+  private val httpClient = SharedHttp.client
   private val exports = ExportTaskQueue(serviceScope, onIdle = ::finishExports)
 
   override fun onCreate() {

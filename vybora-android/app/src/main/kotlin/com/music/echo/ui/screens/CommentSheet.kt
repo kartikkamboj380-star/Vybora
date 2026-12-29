@@ -52,12 +52,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import com.music.innertube.models.comment.CommentRenderer
 import com.music.innertube.models.comment.CommentThreadRenderer
 import echo.music.iad1tya.R
 import kotlinx.coroutines.launch
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 @OptIn(
   ExperimentalMaterial3Api::class,
@@ -241,10 +241,11 @@ fun CommentItem(
         .then(if (onShowReplies != null) Modifier.clickable { onShowReplies() } else Modifier)
         .padding(vertical = if (isReply) 4.dp else 0.dp)
   ) {
-    AsyncImage(
+    ArtworkImage(
       model = renderer.authorThumbnail?.thumbnails?.lastOrNull()?.url,
       contentDescription = null,
-      modifier = Modifier.size(if (isReply) 28.dp else 36.dp).clip(MaterialTheme.shapes.extraLarge),
+      modifier = Modifier.size(if (isReply) 28.dp else 36.dp),
+      shape = MaterialTheme.shapes.extraLarge,
       contentScale = ContentScale.Crop
     )
 

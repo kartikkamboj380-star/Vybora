@@ -6,16 +6,18 @@ We release patches for security vulnerabilities in the following versions:
 
 | Version | Supported |
 | ------- | --------- |
-| 1.3.x   | Yes       |
 | 1.4.x   | Yes       |
-| < 1.3   | No        |
+| < 1.4   | No        |
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Echo Music, please report it responsibly:
+If you discover a security vulnerability in Vybora, please report it responsibly:
 
-1. **Do NOT** create a public GitHub issue
-2. Email us at: [security@echomusic.fun](mailto:security@echomusic.fun)
+1. **Do NOT** create a public GitHub issue that contains the details.
+2. Use GitHub's private reporting:
+   [Security → Advisories → Report a vulnerability](https://github.com/kartikkamboj380-star/Vybora/security/advisories/new).
+   If that is unavailable, open an issue that says only that you have a security report and asks for
+   a private channel — never the details themselves.
 3. Include the following information:
    - Description of the vulnerability
    - Steps to reproduce
@@ -49,7 +51,7 @@ The following files contain sensitive information and should never be committed:
 
 ## Data Privacy
 
-Echo Music is committed to user privacy:
+Vybora is committed to user privacy:
 
 - **No personal data collection**: We do not collect personal information
 - **Local storage**: User data is stored locally on the device
@@ -63,4 +65,4 @@ For security-related questions or to report vulnerabilities:
 - Email: [security@echomusic.fun](mailto:security@echomusic.fun)
 - GitHub: Create a private security advisory
 
-Thank you for helping keep Echo Music secure!
+Thank you for helping keep Vybora secure!

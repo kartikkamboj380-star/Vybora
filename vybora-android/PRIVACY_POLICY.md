@@ -1,145 +1,108 @@
-# Privacy Policy for Echo Music App
+# Privacy policy for Vybora
 
-## Introduction
+**Last updated: 2026-12-29**
 
-Echo Music ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application (the "App").
+This policy describes what the Vybora Android app actually does, based on its source code. Where the
+app's behaviour and this document disagree, that is a bug — please report it.
 
-## Information We Collect
-
-### 1. Personal Information
-- **Account Information**: When you log in to Spotify or YouTube, we may collect your username and basic profile information
-- **Usage Data**: We collect information about how you use the App, including:
-  - Songs played, paused, and skipped
-  - Playlists created and modified
-  - Search queries
-  - App settings and preferences
-  - Screen views and user interactions
-
-### 2. Device Information
-- **Device Details**: Device model, operating system version, and unique device identifiers
-- **App Performance**: Crash reports and performance metrics to improve app stability
-- **Network Information**: IP address and network type for analytics purposes
-
-### 3. Music Data
-- **Local Music Library**: Access to your device's music files for playback
-- **Streaming Data**: Information about songs streamed from YouTube Music and Spotify
-- **Playlist Data**: Your created playlists and song collections
-
-## How We Use Your Information
-
-### 1. App Functionality
-- Provide music streaming and playback services
-- Manage your playlists and music library
-- Sync your preferences across devices
-- Enable search and discovery features
-
-### 2. Analytics and Improvement
-- **Google Analytics Firebase**: We use Firebase Analytics to understand app usage patterns and improve user experience
-- **Crash Reporting**: We collect crash reports to identify and fix bugs
-- **Performance Monitoring**: We monitor app performance to ensure smooth operation
-
-### 3. Personalization
-- Recommend music based on your listening habits
-- Customize the app interface according to your preferences
-- Remember your settings and preferences
-
-## Data Sharing and Disclosure
-
-### 1. Third-Party Services
-- **YouTube Music**: We integrate with YouTube Music for streaming content
-- **Spotify**: We integrate with Spotify for music streaming and lyrics
-- **Google Analytics**: We share anonymized usage data with Google Analytics Firebase
-
-### 2. No Sale of Personal Data
-We do not sell, trade, or rent your personal information to third parties for marketing purposes.
-
-### 3. Legal Requirements
-We may disclose your information if required by law or to protect our rights and safety.
-
-## Data Storage and Security
-
-### 1. Local Storage
-- Your music playlists and preferences are stored locally on your device
-- We use secure local storage to protect your data
-
-### 2. Cloud Storage
-- Some data may be synced to cloud services (Spotify, YouTube) as per their privacy policies
-- We use industry-standard security measures to protect your data
-
-### 3. Data Retention
-- We retain analytics data for up to 2 years
-- Local app data is retained until you uninstall the app or clear app data
-
-## Your Rights and Choices
-
-### 1. Data Access
-- You can view your data through the app settings
-- You can export your playlists and preferences
-
-### 2. Data Deletion
-- Uninstalling the app will remove all local data
-- You can clear app data through device settings
-- Contact us to request deletion of any stored data
-
-### 3. Privacy Controls
-- You can disable analytics in app settings
-- You can control which services you connect to
-- You can manage permissions through your device settings
-
-## Third-Party Services
-
-### 1. YouTube Music
-- **Privacy Policy**: [YouTube Privacy Policy](https://policies.google.com/privacy)
-- **Data Collection**: YouTube may collect data about your music preferences and usage
-
-### 2. Spotify
-- **Privacy Policy**: [Spotify Privacy Policy](https://www.spotify.com/legal/privacy-policy/)
-- **Data Collection**: Spotify may collect data about your listening habits
-
-### 3. Google Analytics Firebase
-- **Privacy Policy**: [Google Privacy Policy](https://policies.google.com/privacy)
-- **Data Collection**: Google collects anonymized usage analytics
-
-## Children's Privacy
-
-Our App is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13.
-
-## International Users
-
-If you are using our App from outside the United States, please note that your information may be transferred to, stored, and processed in the United States where our servers are located.
-
-## Changes to This Privacy Policy
-
-We may update this Privacy Policy from time to time. We will notify you of any changes by:
-- Posting the new Privacy Policy in the App
-- Updating the "Last Updated" date
-- Sending you a notification if significant changes are made
-
-## Contact Us
-
-If you have any questions about this Privacy Policy or our data practices, please contact us:
-
-- **GitHub**: [https://github.com/iad1tya/Echo-Music](https://github.com/iad1tya/Echo-Music)
-- **Issues**: [https://github.com/iad1tya/Echo-Music/issues](https://github.com/iad1tya/Echo-Music/issues)
-- **Discussions**: [https://github.com/iad1tya/Echo-Music/discussions](https://github.com/iad1tya/Echo-Music/discussions)
-
-## Data Protection Compliance
-
-This Privacy Policy complies with:
-- **GDPR** (General Data Protection Regulation) for EU users
-- **CCPA** (California Consumer Privacy Act) for California users
-- **PIPEDA** (Personal Information Protection and Electronic Documents Act) for Canadian users
+Vybora is a free, ad-free, open-source music client (GPL-3.0). It is not affiliated with YouTube,
+Google, Discord, Last.fm, Jellyfin, Navidrome or Spotify.
 
 ## Summary
 
-- We collect minimal personal information necessary for app functionality
-- We use Google Analytics Firebase for app improvement
-- We integrate with YouTube Music and Spotify for music streaming
-- We do not sell your personal data
-- You have control over your data and privacy settings
-- We are committed to protecting your privacy and being transparent about our practices
+- No advertising SDK, no analytics SDK, no third-party crash reporter, no user accounts with us.
+- No data about you is sent to the Vybora project. There is no Vybora backend that receives anything.
+- What the app stores (playlists, history, play counts, downloads, preferences, logins) is stored on
+  your device.
+- Logins and preferences are excluded from Android cloud backup and device-to-device transfer.
+- Traffic goes to the third-party services required by the features you use, described below.
 
----
+## What the app stores on your device
 
-**By using Echo Music, you agree to the collection and use of information in accordance with this Privacy Policy.**
+| Data | Where | Why |
+| --- | --- | --- |
+| Playlists, likes, history, play counts, statistics | local database (Room/SQLite) | the features themselves |
+| Settings and preferences | DataStore / SharedPreferences | remember your choices |
+| YouTube session cookie, visitor data, sync IDs | DataStore (`settings`) | only if you sign in; keeps you signed in |
+| Discord access and refresh tokens | DataStore (`settings`) | only if you connect Discord presence |
+| Jellyfin / Navidrome server address, user and credentials | SharedPreferences (`jellyfin_prefs`, `navidrome_prefs`) | only if you add a self-hosted server |
+| Downloaded audio, cached artwork, cache files | app-private storage | offline playback and fast scrolling |
+| Crash information | app-private storage | shown in-app so you can attach it to a bug report if you choose |
 
+## What leaves your device
+
+Only the requests a feature needs, to the service that provides it:
+
+- **YouTube / YouTube Music endpoints** — search, playback streams, artwork, account data when signed
+  in. Subject to Google's own privacy policy.
+- **Lyrics providers** — the track metadata needed to look up lyrics for the song you are playing.
+- **Artwork and metadata services** — thumbnails, canvases and metadata lookups.
+- **Listen Together** — the server you join relays playback state (current track, position, pause
+  state) to the other people in that session. Nothing is sent when you are not in a session.
+- **Discord** — only when you connect rich presence, and only the now-playing information you enable.
+- **Last.fm** — only when scrobbling is configured, and only your scrobble events.
+- **Jellyfin / Navidrome** — only servers you configure yourself.
+- **Optional AI/lyrics-translation and Odesli/Song.link features** — only when you use them; API keys,
+  where required, are yours and stay on the device.
+- **Optional weather-aware home customisation** — a coarse location and/or IP-based lookup, only when
+  you enable that feature.
+
+Vybora does not sell, share or broker any of this. The project has no server of its own and no
+telemetry endpoint to send it to.
+
+## Advertising and tracking
+
+The app contains no advertising SDKs, no analytics SDKs and no tracking libraries. There is no
+behavioural profiling, no advertising ID access that the app asks for, and no data broker integration.
+Its dependency list is public and can be audited in
+[`app/build.gradle.kts`](app/build.gradle.kts) and [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+
+## Backups
+
+Android's cloud backup and device-to-device transfer exclude: the DataStore file holding the session
+cookie and Discord tokens, the WebView profile that may hold OAuth cookies, the Jellyfin/Navidrome
+preferences, the automotive artwork secret, downloaded media and playback caches. See
+[`backup_rules.xml`](app/src/main/res/xml/backup_rules.xml) and
+[`data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml).
+
+## Permissions
+
+Each permission maps to a visible feature, and optional ones can stay denied: notifications and
+foreground services (playback controls), read-audio (local library only), microphone (music
+recognition only, when you start it), location (optional weather customisation, `gms` flavour),
+Bluetooth-connect (showing the connected output device). Full table with reasoning:
+[`README.md`](../README.md#permissions-and-why-they-exist).
+
+## Children
+
+Vybora is a general-purpose music client with no social features beyond optional Listen Together
+sessions you start yourself. It does not knowingly collect data from anyone, including children,
+because it does not collect data at all.
+
+## Your choices
+
+- **Remove a login:** *Settings → Account → sign out* deletes the stored session.
+- **Delete everything:** *Settings → Storage* clears caches and downloads; uninstalling the app removes
+  all app-private data, which is the only copy of it.
+- **Stay signed out:** every streaming, download and local-playback feature works without an account.
+- **Turn features off:** each integration (Discord, Last.fm, Listen Together, weather) can be disabled
+  and then sends nothing.
+
+## Security
+
+Session material is stored in app-private storage, which Android's sandbox protects from other apps.
+It is excluded from backups as described above. Public endpoints use HTTPS and Listen Together uses
+WSS. Plain HTTP is permitted only so self-hosted servers on your own network keep working. Session
+values are not individually Keystore-encrypted yet; that hardening is tracked in the root README's
+"Known gaps" section. Logging is enabled in debug builds only and does not print tokens or cookies.
+
+## Changes
+
+Material changes to this policy will be made in this file in the repository, with the date above
+updated. There is no separate mailing list because the project has no server and no accounts.
+
+## Contact
+
+Open an issue at
+<https://github.com/kartikkamboj380-star/Vybora/issues>. For vulnerabilities, use GitHub's private
+vulnerability reporting — see [SECURITY.md](SECURITY.md).

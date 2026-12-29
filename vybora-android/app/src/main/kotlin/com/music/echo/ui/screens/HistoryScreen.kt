@@ -263,7 +263,7 @@ fun HistoryScreen(
                     }
                   }
                 ) {
-                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
                 }
               },
               modifier =
@@ -334,7 +334,7 @@ fun HistoryScreen(
                       }
                     }
                   ) {
-                    Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                    Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
                   }
                 }
               },
@@ -499,7 +499,7 @@ fun HistoryScreen(
             }
           }
         ) {
-          Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+          Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
         }
       } else if (!isSearching) {
         IconButton(onClick = { isSearching = true }) {

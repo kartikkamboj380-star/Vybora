@@ -110,7 +110,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.music.innertube.utils.completed
@@ -137,6 +136,7 @@ import echo.music.iad1tya.playback.DownloadUtil
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.ui.component.ActionPromptDialog
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.DraggableScrollbar
 import echo.music.iad1tya.ui.component.EmptyPlaceholder
@@ -634,7 +634,7 @@ fun LocalPlaylistScreen(
                   ) {
                     Icon(
                       painter = painterResource(R.drawable.more_vert),
-                      contentDescription = null,
+                      contentDescription = stringResource(R.string.more_options),
                     )
                   }
 
@@ -796,7 +796,7 @@ fun LocalPlaylistScreen(
               }
             }
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
 
@@ -1064,7 +1064,7 @@ fun LocalPlaylistHeader(
               }
             }
           1 -> {
-            AsyncImage(
+            ArtworkImage(
               model = overrideThumbnail.value ?: playlist.thumbnails[0],
               contentDescription = null,
               contentScale = ContentScale.Crop,
@@ -1131,7 +1131,7 @@ fun LocalPlaylistHeader(
                   Alignment.BottomEnd,
                 )
                 .fastForEachIndexed { index, alignment ->
-                  AsyncImage(
+                  ArtworkImage(
                     model = playlist.thumbnails.getOrNull(index),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -1375,7 +1375,7 @@ fun LocalPlaylistHeader(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
           Icon(
             painter = painterResource(R.drawable.more_vert),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.more_options),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
           )

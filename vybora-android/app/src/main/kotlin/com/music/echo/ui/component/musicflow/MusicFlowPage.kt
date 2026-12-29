@@ -68,10 +68,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.R
 import echo.music.iad1tya.lyrics.LyricsUtils.parseLyrics
 import echo.music.iad1tya.musicflow.MusicFlowItem
+import echo.music.iad1tya.ui.component.ArtworkImage
+import echo.music.iad1tya.ui.component.ArtworkPlaceholderStyle
 import echo.music.iad1tya.ui.component.shimmer.ShimmerHost
 import echo.music.iad1tya.ui.component.shimmer.TextPlaceholder
 import echo.music.iad1tya.ui.screens.ambient.AmbientCanvasBackground
@@ -141,22 +142,24 @@ fun MusicFlowPage(
   ) {
     // 1. FULL-SCREEN MUSIC ART / VIDEO (Full-bleed Reel Experience)
     // Ambient soft blur underlay for smooth loading transitions
-    AsyncImage(
+    ArtworkImage(
       model = song.thumbnail.resize(240, 240),
       contentDescription = null,
       contentScale = ContentScale.Crop,
+      placeholderStyle = ArtworkPlaceholderStyle.None,
       modifier =
         Modifier.fillMaxSize().then(
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(60.dp) else Modifier
-        ),
+        )
     )
 
     // Full-screen high-resolution crisp album art
-    AsyncImage(
+    ArtworkImage(
       model = song.thumbnail.resize(1920, 1920),
       contentDescription = null,
       contentScale = ContentScale.Crop,
-      modifier = Modifier.fillMaxSize(),
+      placeholderStyle = ArtworkPlaceholderStyle.None,
+      modifier = Modifier.fillMaxSize()
     )
 
     // Full-screen canvas video loop if available

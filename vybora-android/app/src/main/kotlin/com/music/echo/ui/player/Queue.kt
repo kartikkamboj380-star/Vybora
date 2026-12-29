@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -113,10 +114,10 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.CONTENT_TYPE_SONG
 import echo.music.iad1tya.constants.ListItemHeight
 import echo.music.iad1tya.constants.PlayerBackgroundStyle
 import echo.music.iad1tya.constants.QueueEditLockKey
@@ -129,6 +130,7 @@ import echo.music.iad1tya.extensions.move
 import echo.music.iad1tya.extensions.toggleRepeatMode
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.ui.component.ActionPromptDialog
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.BottomSheet
 import echo.music.iad1tya.ui.component.BottomSheetState
 import echo.music.iad1tya.ui.component.DefaultDialog
@@ -139,6 +141,8 @@ import echo.music.iad1tya.ui.menu.PlayerMenu
 import echo.music.iad1tya.ui.menu.QueueMenu
 import echo.music.iad1tya.ui.menu.SelectionMediaMetadataMenu
 import echo.music.iad1tya.ui.screens.CommentSheet
+import echo.music.iad1tya.ui.theme.HeaderButtonSize
+import echo.music.iad1tya.ui.theme.VyboraRadius
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.makeTimeString
@@ -336,22 +340,23 @@ fun Queue(
                 ),
               ),
         ) {
-          val buttonSize = 42.dp
+          // The same split pill the player's header uses, at the same touch-target size.
+          val buttonSize = HeaderButtonSize
           val iconSize = 24.dp
           val queueShape =
             RoundedCornerShape(
-              topStart = 50.dp,
-              bottomStart = 50.dp,
-              topEnd = 3.dp,
-              bottomEnd = 3.dp
+              topStart = CornerSize(50),
+              bottomStart = CornerSize(50),
+              topEnd = CornerSize(VyboraRadius.split),
+              bottomEnd = CornerSize(VyboraRadius.split)
             )
-          val middleShape = RoundedCornerShape(3.dp)
+          val middleShape = RoundedCornerShape(VyboraRadius.split)
           val repeatShape =
             RoundedCornerShape(
-              topStart = 3.dp,
-              bottomStart = 3.dp,
-              topEnd = 50.dp,
-              bottomEnd = 50.dp
+              topStart = CornerSize(VyboraRadius.split),
+              bottomStart = CornerSize(VyboraRadius.split),
+              topEnd = CornerSize(50),
+              bottomEnd = CornerSize(50)
             )
 
           PlayerQueueButton(
@@ -359,6 +364,7 @@ fun Queue(
             onClick = { state.expandSoft() },
             isActive = false,
             shape = queueShape,
+            contentDescription = stringResource(R.string.queue),
             modifier = Modifier.size(buttonSize),
             textButtonColor = textButtonColor,
             iconButtonColor = iconButtonColor,
@@ -369,6 +375,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.bedtime,
+            contentDescription = stringResource(R.string.sleep_timer),
             onClick = {
               if (sleepTimerEnabled) {
                 playerConnection.service.sleepTimer.clear()
@@ -390,6 +397,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.lyrics,
+            contentDescription = stringResource(R.string.lyrics),
             onClick = { onToggleLyrics() },
             isActive = showInlineLyrics,
             shape = middleShape,
@@ -404,6 +412,7 @@ fun Queue(
           if (showCommentButton) {
             PlayerQueueButton(
               icon = R.drawable.chat_msg,
+              contentDescription = stringResource(R.string.comments),
               onClick = { showCommentSheet = true },
               isActive = showCommentSheet,
               shape = middleShape,
@@ -419,6 +428,7 @@ fun Queue(
           val shuffleModeEnabledInside by playerConnection.shuffleModeEnabled.collectAsState()
           PlayerQueueButton(
             icon = R.drawable.shuffle,
+            contentDescription = stringResource(R.string.shuffle),
             onClick = { playerConnection.player.shuffleModeEnabled = !shuffleModeEnabledInside },
             isActive = shuffleModeEnabledInside,
             enabled = !isListenTogetherGuest,
@@ -438,6 +448,7 @@ fun Queue(
                 Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                 else -> R.drawable.repeat
               },
+            contentDescription = stringResource(R.string.repeat),
             onClick = { playerConnection.player.toggleRepeatMode() },
             isActive = repeatMode != Player.REPEAT_MODE_OFF,
             enabled = !isListenTogetherGuest,
@@ -454,7 +465,11 @@ fun Queue(
 
           Box(
             modifier =
-              Modifier.size(buttonSize).clip(CircleShape).background(textButtonColor).clickable {
+              Modifier
+                .size(buttonSize)
+                .clip(CircleShape)
+                .background(textButtonColor)
+                .clickable {
                 menuState.show {
                   PlayerMenu(
                     mediaMetadata = mediaMetadata,
@@ -474,7 +489,7 @@ fun Queue(
           ) {
             Icon(
               painter = painterResource(id = R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
               modifier = Modifier.size(iconSize),
               tint = iconButtonColor
             )
@@ -750,10 +765,11 @@ fun Queue(
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
-          AsyncImage(
+          ArtworkImage(
             model = mediaMetadata?.thumbnailUrl,
             contentDescription = null,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp))
+            modifier = Modifier.size(48.dp),
+            shape = RoundedCornerShape(8.dp)
           )
 
           Spacer(Modifier.width(12.dp))
@@ -1082,7 +1098,7 @@ fun Queue(
             ) {
               Icon(
                 painter = painterResource(R.drawable.more_vert),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.more_options),
                 tint = LocalContentColor.current,
               )
             }
@@ -1114,6 +1130,9 @@ fun Queue(
           itemsIndexed(
             items = mutableQueueWindows,
             key = { _, item -> item.uid.toString() },
+            // Rows share one composition template; saying so lets Compose reuse slots instead of
+            // throwing them away as the queue is reordered or paged.
+            contentType = { _, _ -> CONTENT_TYPE_SONG },
           ) { index, window ->
             ReorderableItem(
               state = reorderableState,
@@ -1212,7 +1231,7 @@ fun Queue(
                           ) {
                             Icon(
                               painter = painterResource(R.drawable.more_vert),
-                              contentDescription = null,
+                              contentDescription = stringResource(R.string.more_options),
                             )
                           }
                         }
@@ -1297,6 +1316,7 @@ fun Queue(
             itemsIndexed(
               items = automix,
               key = { _, it -> it.mediaId },
+              contentType = { _, _ -> CONTENT_TYPE_SONG },
             ) { index, item ->
               Row(
                 horizontalArrangement = Arrangement.Center,
@@ -1441,7 +1461,8 @@ private fun PlayerQueueButton(
   iconButtonColor: Color,
   iconSize: androidx.compose.ui.unit.Dp,
   textBackgroundColor: Color,
-  playerBackground: PlayerBackgroundStyle
+  playerBackground: PlayerBackgroundStyle,
+  contentDescription: String? = null
 ) {
   val buttonModifier = Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick)
 
@@ -1491,7 +1512,7 @@ private fun PlayerQueueButton(
       val finalTint = if (enabled) baseTint else baseTint.copy(alpha = 0.5f)
       Icon(
         painter = painterResource(id = icon),
-        contentDescription = null,
+        contentDescription = contentDescription,
         modifier = Modifier.size(iconSize),
         tint = finalTint
       )

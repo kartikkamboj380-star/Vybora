@@ -1,35 +1,51 @@
 package echo.music.iad1tya.ui.component
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import echo.music.iad1tya.R
+import echo.music.iad1tya.ui.theme.MinTouchTargetSize
+import echo.music.iad1tya.ui.theme.VyboraRadius
+import echo.music.iad1tya.ui.theme.VyboraSpacing
 
+/**
+ * The section header used by the home screen, the library and search.
+ *
+ * It is on about forty screens, so it is also where most of the app's rhythm comes from: the
+ * title's size and weight, the gap under it and the size of the "play all" pill are all decided
+ * here rather than per screen.
+ */
 @Composable
 fun NavigationTitle(
   title: String,
@@ -41,13 +57,13 @@ fun NavigationTitle(
 ) {
   Row(
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(VyboraSpacing.sm),
     modifier =
       modifier
         .fillMaxWidth()
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clickable(enabled = onClick != null) { onClick?.invoke() }
-        .padding(horizontal = 12.dp, vertical = 12.dp)
+        .padding(horizontal = VyboraSpacing.md, vertical = VyboraSpacing.xs)
   ) {
     thumbnail?.invoke()
 
@@ -56,33 +72,54 @@ fun NavigationTitle(
         Text(
           text = label,
           style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           overflow = TextOverflow.Ellipsis,
         )
       }
 
       Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.titleMedium,
+        text = title,
+        // A section heading is an editorial element, not a row label: it is set one step above
+        // the body type, and the tracking is pulled in so a long heading still fits on a phone.
+        style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        letterSpacing = (-0.3).sp,
+        color = MaterialTheme.colorScheme.onSurface,
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,
       )
     }
 
     onPlayAllClick?.let { playAllClick ->
-      OutlinedButton(
-        onClick = playAllClick,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-        colors =
-          ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-          ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-        modifier = Modifier.height(24.dp)
+      // The pill is 34dp tall but the touch area around it is 48dp, so the button can be
+      // pressed with a thumb without the header growing to fit it.
+      Box(
+        modifier =
+          Modifier.size(MinTouchTargetSize)
+            .clip(RoundedCornerShape(VyboraRadius.pill))
+            .clickable(onClick = playAllClick)
+            .semantics { role = Role.Button },
+        contentAlignment = Alignment.Center,
       ) {
-        Text(text = stringResource(R.string.play_all), style = MaterialTheme.typography.labelSmall)
+        Box(
+          modifier =
+            Modifier.heightIn(min = 34.dp)
+              .clip(RoundedCornerShape(VyboraRadius.pill))
+              .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f))
+              .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                shape = RoundedCornerShape(VyboraRadius.pill)
+              )
+              .padding(horizontal = 14.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          Text(
+            text = stringResource(R.string.play_all),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface
+          )
+        }
       }
     }
 
@@ -90,7 +127,8 @@ fun NavigationTitle(
       Icon(
         painter = painterResource(R.drawable.arrow_forward),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(20.dp).padding(start = 2.dp)
       )
     }
   }

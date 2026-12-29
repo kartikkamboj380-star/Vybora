@@ -27,7 +27,8 @@ fun HeartBurstIcon(
   modifier: Modifier = Modifier,
   iconSize: Dp = 24.dp,
   likedColor: Color = Color(0xFFFF4081), // Pink color
-  unlikedColor: Color = LocalContentColor.current
+  unlikedColor: Color = LocalContentColor.current,
+  contentDescription: String? = null
 ) {
   val burstAnim = remember { Animatable(0f) }
   var wasLiked by remember { mutableStateOf(isLiked) }
@@ -89,7 +90,7 @@ fun HeartBurstIcon(
     Icon(
       painter =
         painterResource(id = if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
-      contentDescription = null,
+      contentDescription = contentDescription,
       tint = if (isLiked) likedColor else unlikedColor,
       modifier = Modifier.size(iconSize * actualScale)
     )

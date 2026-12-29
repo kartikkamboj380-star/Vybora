@@ -77,7 +77,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -88,9 +87,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import coil3.compose.AsyncImage
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.music.echo.utils.hapticScrollEdge
 import com.music.innertube.YouTube
@@ -130,11 +126,13 @@ import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.AlbumGridItem
 import echo.music.iad1tya.ui.component.ArtistGridItem
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.LocalMenuState
 import echo.music.iad1tya.ui.component.NavigationTitle
 import echo.music.iad1tya.ui.component.podcastHome
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.ui.component.rememberEpisodesInProgress
 import echo.music.iad1tya.ui.component.RandomizeGridItem
 import echo.music.iad1tya.ui.component.SongGridItem
@@ -236,13 +234,13 @@ fun CommunityPlaylistCard(
         Box(modifier = Modifier.size(100.dp).clip(RoundedCornerShape(12.dp))) {
           Column(modifier = Modifier.fillMaxSize()) {
             Row(modifier = Modifier.weight(1f)) {
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(0)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.weight(1f).fillMaxSize()
               )
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(1)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -250,13 +248,13 @@ fun CommunityPlaylistCard(
               )
             }
             Row(modifier = Modifier.weight(1f)) {
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(2)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.weight(1f).fillMaxSize()
               )
-              AsyncImage(
+              ArtworkImage(
                 model = item.songs.getOrNull(3)?.thumbnail?.resize(544, 544),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -294,10 +292,11 @@ fun CommunityPlaylistCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            AsyncImage(
+            ArtworkImage(
               model = song.thumbnail.resize(544, 544),
               contentDescription = null,
-              modifier = Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)),
+              modifier = Modifier.size(56.dp),
+              shape = RoundedCornerShape(12.dp),
               contentScale = ContentScale.Crop
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -467,12 +466,9 @@ fun DailyDiscoverCard(
     shape = RoundedCornerShape(28.dp)
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-      AsyncImage(
+      ArtworkImage(
         model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(dailyDiscover.recommendation.thumbnail?.resize(1200, 1200))
-            .crossfade(true)
-            .build(),
+          rememberArtworkRequest(dailyDiscover.recommendation.thumbnail, width = 1200, crossfade = true),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize()
@@ -1311,12 +1307,13 @@ fun HomeScreen(
                               }
                             )
                       ) {
-                        AsyncImage(
+                        ArtworkImage(
                           model =
-                            ImageRequest.Builder(LocalContext.current)
-                              .data(localSong?.thumbnailUrl ?: song.thumbnailUrl)
-                              .crossfade(true)
-                              .build(),
+                            rememberArtworkRequest(
+                              localSong?.thumbnailUrl ?: song.thumbnailUrl,
+                              width = null,
+                              crossfade = true
+                            ),
                           contentDescription = null,
                           contentScale = ContentScale.Crop,
                           modifier = Modifier.fillMaxSize()
@@ -1517,21 +1514,16 @@ fun HomeScreen(
                       title = accountName,
                       thumbnail = {
                         if (url != null) {
-                          AsyncImage(
-                            model =
-                              ImageRequest.Builder(LocalContext.current)
-                                .data(url)
-                                .diskCachePolicy(CachePolicy.ENABLED)
-                                .diskCacheKey(url)
-                                .crossfade(false)
-                                .build(),
-                            placeholder = painterResource(id = R.drawable.person),
-                            error = painterResource(id = R.drawable.person),
+                          val avatarRequest =
+                            rememberArtworkRequest(url, width = null)
+                          ArtworkImage(
+                            model = avatarRequest,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            missingIcon = R.drawable.person,
                             modifier =
-                              Modifier.size(ListThumbnailSize)
-                                .clip(RoundedCornerShape(ThumbnailCornerRadius))
+                              Modifier.size(ListThumbnailSize),
+                            shape = RoundedCornerShape(ThumbnailCornerRadius)
                           )
                         } else {
                           Icon(
@@ -1626,7 +1618,7 @@ fun HomeScreen(
                             ) {
                               Icon(
                                 painter = painterResource(R.drawable.more_vert),
-                                contentDescription = null
+                                contentDescription = stringResource(R.string.more_options)
                               )
                             }
                           },
@@ -1670,10 +1662,11 @@ fun HomeScreen(
                       recommendation.title.thumbnailUrl?.let { thumbnailUrl ->
                         {
                           val shape = RoundedCornerShape(ThumbnailCornerRadius)
-                          AsyncImage(
+                          ArtworkImage(
                             model = thumbnailUrl,
                             contentDescription = null,
-                            modifier = Modifier.size(ListThumbnailSize).clip(shape)
+                            modifier = Modifier.size(ListThumbnailSize),
+                            shape = shape
                           )
                         }
                       },
@@ -1727,10 +1720,11 @@ fun HomeScreen(
                       sectionData.thumbnail?.let { thumbnailUrl ->
                         {
                           val shape = RoundedCornerShape(ThumbnailCornerRadius)
-                          AsyncImage(
+                          ArtworkImage(
                             model = thumbnailUrl,
                             contentDescription = null,
-                            modifier = Modifier.size(ListThumbnailSize).clip(shape)
+                            modifier = Modifier.size(ListThumbnailSize),
+                            shape = shape
                           )
                         }
                       },
@@ -1800,7 +1794,7 @@ fun HomeScreen(
                             ) {
                               Icon(
                                 painter = painterResource(R.drawable.more_vert),
-                                contentDescription = null
+                                contentDescription = stringResource(R.string.more_options)
                               )
                             }
                           },

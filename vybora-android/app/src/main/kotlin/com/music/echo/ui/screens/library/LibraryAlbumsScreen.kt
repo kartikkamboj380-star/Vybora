@@ -253,7 +253,8 @@ fun LibraryAlbumsScreen(
                 EmptyPlaceholder(
                   icon = R.drawable.album,
                   text = stringResource(R.string.library_album_empty),
-                  modifier = Modifier.animateItem()
+                  modifier = Modifier.animateItem(),
+                  supportingText = stringResource(R.string.library_album_empty_hint),
                 )
               }
             }
@@ -312,7 +313,8 @@ fun LibraryAlbumsScreen(
                 EmptyPlaceholder(
                   icon = R.drawable.album,
                   text = stringResource(R.string.library_album_empty),
-                  modifier = Modifier.animateItem()
+                  modifier = Modifier.animateItem(),
+                  supportingText = stringResource(R.string.library_album_empty_hint),
                 )
               }
             }

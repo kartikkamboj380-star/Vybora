@@ -50,12 +50,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.ListThumbnailSize
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
 import echo.music.iad1tya.spotify.SpotifyMapper
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ListItem
 import echo.music.iad1tya.utils.joinByBullet
 import echo.music.iad1tya.utils.listItemShape
@@ -194,11 +194,11 @@ fun LibrarySpotifyScreen(
                   tint = Color.White,
                   modifier = Modifier.size(24.dp),
                 )
-                AsyncImage(
+                ArtworkImage(
                   model = SPOTIFY_LIKED_SONGS_COVER,
                   contentDescription = null,
                   contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxSize(),
+                  modifier = Modifier.fillMaxSize()
                 )
               }
             },
@@ -248,20 +248,20 @@ fun LibrarySpotifyScreen(
                 }
               },
               thumbnailContent = {
-                AsyncImage(
+                ArtworkImage(
                   model = coverUrl,
                   contentDescription = null,
                   contentScale = ContentScale.Crop,
                   modifier = Modifier
                     .size(ListThumbnailSize)
                     .clip(RoundedCornerShape(ThumbnailCornerRadius))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 )
               },
               trailingContent = {
                 Icon(
                   painter = painterResource(R.drawable.more_vert),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.more_options),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                   modifier = Modifier.padding(end = 4.dp),
                 )
@@ -394,13 +394,13 @@ private fun SpotifyProfileHeader(
         modifier = Modifier.weight(1f),
       ) {
         if (!avatarUrl.isNullOrBlank()) {
-          AsyncImage(
+          ArtworkImage(
             model = avatarUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-              .size(44.dp)
-              .clip(CircleShape),
+              .size(44.dp),
+            shape = CircleShape
           )
         } else {
           Box(

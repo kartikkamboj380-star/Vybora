@@ -42,8 +42,11 @@ fun Material3SettingsGroup(
 ) {
   Column(modifier = Modifier.fillMaxWidth()) {
     title?.let {
+      // Sentence case and flush with the card edge, matching NavigationTitle: a group header
+      // that is uppercased and indented 8dp inside an already 16dp-padded screen does not line up
+      // with anything, which is what made Settings look slightly off next to the rest of the app.
       Text(
-        text = it.uppercase(),
+        text = it,
         style =
           MaterialTheme.typography.labelLarge.copy(
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
@@ -53,7 +56,7 @@ fun Material3SettingsGroup(
           Modifier.padding(
             bottom = if (compact) 4.dp else 8.dp,
             top = if (compact) 4.dp else 8.dp,
-            start = 8.dp
+            start = 0.dp
           )
       )
     }

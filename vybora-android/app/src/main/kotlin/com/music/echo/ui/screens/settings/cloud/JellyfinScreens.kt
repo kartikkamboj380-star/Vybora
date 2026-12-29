@@ -27,11 +27,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.echo.cloud.JellyfinPlaylist
 import com.music.echo.cloud.JellyfinRepository
 import echo.music.iad1tya.R
 import kotlinx.coroutines.launch
+import echo.music.iad1tya.ui.component.ArtworkImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -428,10 +428,11 @@ fun JellyfinDashboardScreen(
               ) {
                 val coverUrl = if (pl.hasCover) repository.getItemImageUrl(pl.id) else null
                 if (!coverUrl.isNullOrBlank()) {
-                  AsyncImage(
+                  ArtworkImage(
                     model = coverUrl,
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp))
+                    modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(8.dp)
                   )
                 } else {
                   Box(

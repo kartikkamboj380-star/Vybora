@@ -76,7 +76,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.music.shazamkit.models.RecognitionResult
@@ -88,6 +87,8 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.db.entities.RecognitionHistory
 import echo.music.iad1tya.models.toMediaMetadata
 import echo.music.iad1tya.playback.queues.YouTubeQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
+import echo.music.iad1tya.ui.component.ArtworkPlaceholderStyle
 import echo.music.iad1tya.ui.component.IconButton
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
@@ -411,11 +412,12 @@ private fun SuccessState(
 
   Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     // Blurred Background
-    AsyncImage(
+    ArtworkImage(
       model = highResImageUrl,
       contentDescription = null,
       modifier = Modifier.fillMaxSize().blur(radius = 48.dp).alpha(0.6f),
-      contentScale = ContentScale.Crop
+      contentScale = ContentScale.Crop,
+      placeholderStyle = ArtworkPlaceholderStyle.None
     )
 
     // Gradient Overlay
@@ -441,14 +443,14 @@ private fun SuccessState(
         Modifier.fillMaxSize().padding(bottom = 120.dp), // Shift up to clear the bottom text
       contentAlignment = Alignment.Center
     ) {
-      AsyncImage(
+      ArtworkImage(
         model = highResImageUrl,
         contentDescription = null,
         modifier =
           Modifier.fillMaxWidth(0.8f)
             .aspectRatio(1f)
-            .shadow(elevation = 32.dp, shape = RoundedCornerShape(24.dp))
-            .clip(RoundedCornerShape(24.dp)),
+            .shadow(elevation = 32.dp, shape = RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
         contentScale = ContentScale.Crop
       )
     }

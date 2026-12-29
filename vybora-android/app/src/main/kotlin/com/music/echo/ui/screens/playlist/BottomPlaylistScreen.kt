@@ -80,7 +80,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalDownloadUtil
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
@@ -91,6 +90,7 @@ import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.playback.DownloadUtil
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.ListQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.DraggableScrollbar
 import echo.music.iad1tya.ui.component.EmptyPlaceholder
@@ -334,7 +334,7 @@ fun BottomPlaylistScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               }
@@ -475,7 +475,7 @@ fun BottomPlaylistScreen(
               }
             },
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(onClick = { isSearching = true }) {
@@ -511,15 +511,15 @@ private fun BottomPlaylistHeader(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp),
       contentAlignment = Alignment.Center
     ) {
-      AsyncImage(
+      ArtworkImage(
         model = songs[0].thumbnailUrl,
         contentDescription = null,
         modifier =
           Modifier.then(
               if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
               else Modifier.fillMaxWidth().aspectRatio(1f)
-            )
-            .clip(RoundedCornerShape(8.dp)),
+            ),
+        shape = RoundedCornerShape(8.dp),
         contentScale = ContentScale.Crop
       )
     }
@@ -673,7 +673,7 @@ private fun BottomPlaylistHeader(
           Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Icon(
               painter = painterResource(R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
               modifier = Modifier.size(20.dp),
               tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -36,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -51,7 +51,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.LocalDownloadUtil
@@ -65,6 +64,7 @@ import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.models.toMediaMetadata
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.YouTubeQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.BottomSheetState
 import echo.music.iad1tya.ui.component.ListDialog
 import echo.music.iad1tya.ui.component.Material3MenuGroup
@@ -149,7 +149,7 @@ fun QueueMenu(
         Row(
           verticalAlignment = Alignment.CenterVertically,
           modifier =
-            Modifier.height(ListItemHeight)
+            Modifier.heightIn(min = ListItemHeight)
               .clickable {
                 navController.navigate("artist/${artist.id}")
                 showSelectArtistDialog = false
@@ -162,10 +162,11 @@ fun QueueMenu(
             modifier = Modifier.padding(8.dp),
             contentAlignment = Alignment.Center,
           ) {
-            AsyncImage(
+            ArtworkImage(
               model = null,
               contentDescription = null,
-              modifier = Modifier.size(ListThumbnailSize).clip(CircleShape),
+              modifier = Modifier.size(ListThumbnailSize),
+              shape = CircleShape
             )
           }
           Text(

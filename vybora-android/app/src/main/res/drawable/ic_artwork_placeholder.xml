@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- A single eighth note, drawn small enough to sit inside a thumbnail tile. -->
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M10,17.2a2.4,2 0 1 0 4.8,0a2.4,2 0 1 0 -4.8,0z" />
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M13.4,4.6h1.6v12.2h-1.6z" />
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M15,4.6c2.1,0.8 3.4,2.2 3.8,4.1c-1.6,-1.4 -2.6,-1.9 -3.8,-2.1z" />
+</vector>

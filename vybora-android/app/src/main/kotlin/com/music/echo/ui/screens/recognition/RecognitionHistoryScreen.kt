@@ -53,12 +53,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
 import echo.music.iad1tya.db.entities.RecognitionHistory
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.LocalMenuState
@@ -335,10 +335,11 @@ private fun RecognitionHistoryItem(
       modifier = Modifier.fillMaxWidth().padding(12.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
-      AsyncImage(
+      ArtworkImage(
         model = item.coverArtUrl,
         contentDescription = null,
-        modifier = Modifier.size(60.dp).clip(RoundedCornerShape(ThumbnailCornerRadius)),
+        modifier = Modifier.size(60.dp),
+        shape = RoundedCornerShape(ThumbnailCornerRadius),
         contentScale = ContentScale.Crop
       )
 

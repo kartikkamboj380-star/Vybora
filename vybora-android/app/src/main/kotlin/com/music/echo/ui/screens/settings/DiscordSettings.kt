@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -42,6 +41,7 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.*
 import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.discord.DiscordOAuthRepository
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.EditTextPreference
 import echo.music.iad1tya.ui.component.EnumListPreference
 import echo.music.iad1tya.ui.component.IconButton
@@ -366,7 +366,7 @@ fun DiscordSettings(
           IconButton(onClick = { threeDotMenuExpanded = true }) {
             Icon(
               painter = painterResource(R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
             )
           }
 
@@ -826,10 +826,12 @@ private fun DiscordAccountGroupCard(
               )
 
               avatarImageRequest?.let {
-                AsyncImage(
+                ArtworkImage(
                   model = it,
                   contentDescription = displayName,
-                  modifier = Modifier.fillMaxSize().clip(CircleShape),
+                  missingIcon = R.drawable.person,
+                  modifier = Modifier.fillMaxSize(),
+                  shape = CircleShape
                 )
               }
             }
@@ -1270,12 +1272,12 @@ fun RichPresence(
                   "custom" -> largeImageCustomUrl.ifBlank { song?.song?.thumbnailUrl }
                   else -> song?.song?.thumbnailUrl
                 }
-              AsyncImage(
+              ArtworkImage(
                 model = largeImageModel,
                 contentDescription = null,
+                shape = RoundedCornerShape(12.dp),
                 modifier =
                   Modifier.size(96.dp)
-                    .clip(RoundedCornerShape(12.dp))
                     .align(Alignment.TopStart)
                     .run {
                       if (song == null) {
@@ -1287,7 +1289,7 @@ fun RichPresence(
                       } else {
                         this
                       }
-                    },
+                    }
               )
               val songThumb = song?.song?.thumbnailUrl
               val artistThumb = song?.artists?.firstOrNull()?.thumbnailUrl
@@ -1308,10 +1310,11 @@ fun RichPresence(
                       .padding(2.dp)
                       .align(Alignment.BottomEnd),
                 ) {
-                  AsyncImage(
+                  ArtworkImage(
                     model = it,
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp).clip(CircleShape),
+                    modifier = Modifier.size(32.dp),
+                    shape = CircleShape
                   )
                 }
               }

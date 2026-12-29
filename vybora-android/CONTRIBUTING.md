@@ -1,6 +1,6 @@
-# Contributing to Echo Music
+# Contributing to Vybora
 
-Thank you for your interest in contributing to Echo Music! This document provides comprehensive guidelines and information for contributors.
+Thank you for your interest in contributing to Vybora! This document provides comprehensive guidelines and information for contributors.
 
 ## Table of Contents
 
@@ -65,12 +65,12 @@ We are committed to providing a welcoming and inspiring community for all. We pl
 1. Fork the repository on GitHub
 2. Clone your fork locally:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/Echo-Music.git
-   cd Echo-Music
+   git clone https://github.com/YOUR_USERNAME/Vybora.git
+   cd Vybora
    ```
 3. Add the upstream repository:
    ```bash
-   git remote add upstream https://github.com/EchoMusicApp/Echo-Music.git
+   git remote add upstream https://github.com/kartikkamboj380-star/Vybora.git
    ```
 
 ## Development Setup
@@ -89,25 +89,25 @@ We are committed to providing a welcoming and inspiring community for all. We pl
    
    > **IMPORTANT**: Never commit your `local.properties` file to the repository as it contains local configuration specific to your development environment. The `.gitignore` file is configured to exclude this file.
 
-### 2. Firebase Setup (Optional)
+### 2. Optional Feature Credentials
 
-If you want to test Firebase features:
+There is **no Firebase setup step**: the app has no Firebase, analytics or crash-reporting SDK in its
+dependency graph. The only credentials the build can use are optional ones for features you want to
+test locally. Put them in `vybora-android/local.properties` (git-ignored) or the environment:
 
-1. Create a Firebase project
-2. Add Android apps with package names:
-   - `echo.music.iad1tya` (release)
-   - `echo.music.iad1tya.debug` (debug)
-3. Copy the template and configure it with your Firebase credentials:
-   ```bash
-   cp app/google-services.json.template app/google-services.json
-   ```
-4. Edit `app/google-services.json` with your Firebase project details
+```properties
+LASTFM_API_KEY=
+LASTFM_SECRET=
+GH_CLIENT_ID=
+GH_CLIENT_SECRET=
+```
 
-> **IMPORTANT**: Never commit your actual `google-services.json` file to the repository as it contains sensitive API keys. The `.gitignore` file is configured to exclude this file.
+> **IMPORTANT**: Never commit `local.properties`, `gradle.properties`, a keystore or any API key. If one
+> ever lands in a commit, rotate it — deleting it in a later commit does not remove it from history.
 
 ## Handling Sensitive Information
 
-When contributing to Echo Music, it's crucial to handle sensitive information properly:
+When contributing to Vybora, it's crucial to handle sensitive information properly:
 
 ### Files That Should Never Be Committed
 
@@ -197,18 +197,25 @@ git checkout -b fix/issue-number-description
 ### 3. Test Your Changes
 
 ```bash
-# Run unit tests
-./gradlew test
+# JVM unit tests for the default flavor
+./gradlew :app:testUniversalFossDebugUnitTest
 
-# Run instrumented tests
-./gradlew connectedAndroidTest
+# Android Lint (config in app/lint.xml)
+./gradlew :app:lintUniversalFossDebug
 
-# Run lint checks
-./gradlew lint
+# Formatting
+./gradlew spotlessCheck
 
-# Build the project
-./gradlew assembleDebug
+# Build the default flavor
+./gradlew :app:assembleUniversalFossDebug
+
+# Repository checks that need no Android SDK
+python3 -B scripts/check_android_resources.py
+python3 -B -m unittest discover -s scripts/tests
 ```
+
+There are no instrumented (`app/src/androidTest`) tests in the repository yet, so `connectedAndroidTest`
+has nothing to run. If you add UI tests, say so in your PR so CI can be extended for them.
 
 ### 4. Commit Your Changes
 
@@ -242,6 +249,8 @@ When creating a Pull Request on GitHub, you **must** adhere to the following for
 6. **Release Notes:** Be aware that your PR title and description may be used directly in release notes and changelogs. Ensure it is grammatically correct and professional.
 
 If your PR does not meet these criteria, you will be asked to update it before review begins.
+
+## Issue Guidelines
 
 ### Bug Reports
 
@@ -353,22 +362,26 @@ widget/         Home-screen widget
 
 ### UI Tests
 
-- Write UI tests for critical user flows
-- Test different screen sizes and orientations
-- Test accessibility features
+- The project currently ships JVM unit tests only (`app/src/test`); there is no `androidTest` suite yet.
+- If you add one, cover the critical flows first: playback start, queue changes, playlist edits and
+  offline downloads.
+- Whatever the platform, check TalkBack labels and font scaling on any screen you touch.
 
 ### Running Tests
 
 ```bash
-# Run all tests
-./gradlew test
+# Whole JVM test suite for the default flavor
+./gradlew :app:testUniversalFossDebugUnitTest
 
-# Run specific test class
-./gradlew test --tests "iad1tya.echo.MusicPlayerTest"
+# A single test class
+./gradlew :app:testUniversalFossDebugUnitTest --tests "*GenerationStatusTest"
 
-# Run tests with coverage
-./gradlew testDebugUnitTestCoverage
+# Repository-level checks (resources, branding, privacy config, CI tooling)
+python3 -B scripts/check_android_resources.py
+python3 -B -m unittest discover -s scripts/tests
 ```
+
+Code coverage is not wired into the build, so there is no coverage task to run.
 
 ## Documentation
 
@@ -428,7 +441,7 @@ We follow [Semantic Versioning](https://semver.org/):
 
 If you have questions about contributing:
 
-1. Check the [GitHub Discussions](https://github.com/iad1tya/Echo-Music/discussions)
+1. Check the [open issues](https://github.com/kartikkamboj380-star/Vybora/issues) (Discussions is not enabled on this repository)
 2. Create a new discussion
 3. Contact maintainers directly through GitHub
 
@@ -444,11 +457,11 @@ Contributors will be recognized in:
 
 If you have questions about contributing:
 
-1. Check the [GitHub Discussions](https://github.com/iad1tya/Echo-Music/discussions)
+1. Check the [open issues](https://github.com/kartikkamboj380-star/Vybora/issues) (Discussions is not enabled on this repository)
 2. Create a new discussion
 3. Contact maintainers directly
 
-Thank you for contributing to Echo Music!
+Thank you for contributing to Vybora!
 
 ---
 <div align="center">

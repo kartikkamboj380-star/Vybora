@@ -8,6 +8,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.WatchEndpoint
@@ -44,7 +45,7 @@ fun LibraryArtistListItem(
           }
         }
       ) {
-        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
       }
     },
     modifier = modifier.fillMaxWidth().clickable { navController.navigate("artist/${artist.id}") }
@@ -104,7 +105,7 @@ fun LibraryAlbumListItem(
           }
         }
       ) {
-        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
       }
     },
     modifier = modifier.fillMaxWidth().clickable { navController.navigate("album/${album.id}") }
@@ -199,7 +200,7 @@ fun LibraryPlaylistListItem(
           }
         }
       ) {
-        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
       }
     },
     modifier =

@@ -74,7 +74,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
@@ -86,6 +85,7 @@ import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.queues.ListQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DraggableScrollbar
 import echo.music.iad1tya.ui.component.EmptyPlaceholder
 import echo.music.iad1tya.ui.component.ExpandableText
@@ -287,7 +287,7 @@ fun CachePlaylistScreen(
                     }
                   }
                 ) {
-                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
                 }
               }
             },
@@ -432,7 +432,7 @@ fun CachePlaylistScreen(
               }
             }
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(onClick = { isSearching = true }) {
@@ -470,7 +470,7 @@ private fun CachePlaylistHeader(
             )
             .clip(RoundedCornerShape(8.dp))
       ) {
-        AsyncImage(
+        ArtworkImage(
           model = songs.firstOrNull()?.thumbnailUrl,
           contentDescription = null,
           contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -616,7 +616,7 @@ private fun CachePlaylistHeader(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
           Icon(
             painter = painterResource(R.drawable.more_vert),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.more_options),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
           )

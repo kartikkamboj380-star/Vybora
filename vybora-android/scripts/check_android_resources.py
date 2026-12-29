@@ -42,6 +42,38 @@ def declared_resources(project=PROJECT):
     return resources
 
 
+def duplicate_values(project=PROJECT):
+    """Resource names defined twice in the same value configuration.
+
+    AAPT fails the whole build when ``values/strings.xml`` and ``values/echo_strings.xml`` both
+    define ``string/foo`` — "Duplicate resources" — and that only shows up minutes into a Gradle
+    build. Catching it here costs milliseconds. Names that repeat across different qualifiers
+    (``values-de`` vs ``values``) are normal localisation and are not reported.
+    """
+    duplicates = defaultdict(list)
+    for resource_root in project.glob("*/src/*/res"):
+        for directory in resource_root.iterdir():
+            if not directory.is_dir() or not directory.name.startswith("values"):
+                continue
+            seen = defaultdict(list)
+            for path in sorted(directory.glob("*.xml")):
+                for item in ET.parse(path).getroot():
+                    name = item.get("name")
+                    if not name:
+                        continue
+                    resource_type = item.get("type") if item.tag == "item" else item.tag
+                    resource_type = {"string-array": "array", "integer-array": "array"}.get(
+                        resource_type, resource_type
+                    )
+                    seen[(resource_type, name.replace(".", "_") if resource_type == "style" else name)].append(
+                        path.name
+                    )
+            for resource, files in seen.items():
+                if len(files) > 1:
+                    duplicates[resource] = sorted({f"{directory.name}/{f}" for f in files})
+    return duplicates
+
+
 def missing_resources(project=PROJECT):
     declared = declared_resources(project)
     missing = defaultdict(set)
@@ -65,6 +97,11 @@ if __name__ == "__main__":
     missing = missing_resources()
     for (kind, name), paths in sorted(missing.items()):
         print(f"Missing {kind}/{name}: {', '.join(sorted(paths)[:3])}")
-    if missing:
+
+    duplicates = duplicate_values()
+    for (kind, name), paths in sorted(duplicates.items()):
+        print(f"Duplicate {kind}/{name}: {', '.join(paths)}")
+
+    if missing or duplicates:
         raise SystemExit(1)
-    print("All project-owned XML/Kotlin resource references have definitions.")
+    print("All project-owned XML/Kotlin resource references have definitions, with no duplicates.")

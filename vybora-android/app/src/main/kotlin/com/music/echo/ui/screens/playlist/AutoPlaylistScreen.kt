@@ -81,7 +81,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalDownloadUtil
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
@@ -100,6 +99,7 @@ import echo.music.iad1tya.playback.DownloadUtil
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.PlayerConnection
 import echo.music.iad1tya.playback.queues.ListQueue
+import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.DraggableScrollbar
 import echo.music.iad1tya.ui.component.EmptyPlaceholder
@@ -403,7 +403,7 @@ fun AutoPlaylistScreen(
                   ) {
                     Icon(
                       painter = painterResource(R.drawable.more_vert),
-                      contentDescription = null,
+                      contentDescription = stringResource(R.string.more_options),
                     )
                   }
                 }
@@ -556,7 +556,7 @@ fun AutoPlaylistScreen(
               }
             },
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(onClick = { isSearching = true }) {
@@ -615,15 +615,15 @@ private fun AutoPlaylistHeader(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp),
         contentAlignment = Alignment.Center
       ) {
-        AsyncImage(
+        ArtworkImage(
           model = songs[0].thumbnailUrl,
           contentDescription = null,
           modifier =
             Modifier.then(
                 if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
                 else Modifier.fillMaxWidth().aspectRatio(1f)
-              )
-              .clip(RoundedCornerShape(8.dp)),
+              ),
+          shape = RoundedCornerShape(8.dp),
           contentScale = androidx.compose.ui.layout.ContentScale.Crop
         )
       }
@@ -770,7 +770,7 @@ private fun AutoPlaylistHeader(
           Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Icon(
               painter = painterResource(R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
               modifier = Modifier.size(20.dp),
               tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
