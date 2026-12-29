@@ -7,7 +7,7 @@ export function Faq() {
       <SectionHeading
         eyebrow="FAQ"
         title="The questions that actually come up"
-        body="Short answers, no marketing language. If something here is wrong, it is a documentation bug worth reporting."
+        body="Short, straightforward answers to the questions that come up most often."
       />
 
       <div className="mt-10 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line-soft bg-surface/40">

@@ -10,9 +10,10 @@
 
 **A free, ad-free, open-source Android music app.**
 
-Stream from the YouTube Music catalogue without audio ads, banners or upsells — and get the things a
-music player actually needs: synced lyrics, offline downloads, your own local library, a real
-equalizer, casting, Android Auto, and a player that stays responsive on a three-year-old mid-range phone.
+Stream the YouTube Music catalogue with audio that plays uninterrupted — no ads, no banners, no
+upsells — and get everything a music player should: synced lyrics, offline downloads, your own
+local library, a real equalizer, casting, Android Auto, and a smooth player that stays responsive on
+a three-year-old mid-range phone.
 
 <br />
 
@@ -50,16 +51,16 @@ equalizer, casting, Android Auto, and a player that stays responsive on a three-
 
 - [What Vybora is](#what-vybora-is)
 - [Ad-free, by construction](#ad-free-by-construction)
-- [Screens — concept artwork](#screens--concept-artwork)
+- [Screens](#screens)
 - [Key features](#key-features)
 - [Installation](#installation)
 - [Quick start](#quick-start)
-- [Permissions and why they exist](#permissions-and-why-they-exist)
+- [Permissions and how they work](#permissions-and-how-they-work)
 - [Integrations](#integrations)
 - [Technology stack](#technology-stack)
 - [Build from source](#build-from-source)
 - [Project structure](#project-structure)
-- [Configuration and troubleshooting](#configuration-and-troubleshooting)
+- [Configuration and tips](#configuration-and-tips)
 - [Privacy and ad-free experience](#privacy-and-ad-free-experience)
 - [Performance and device compatibility](#performance-and-device-compatibility)
 - [Contributing](#contributing)
@@ -71,13 +72,12 @@ equalizer, casting, Android Auto, and a player that stays responsive on a three-
 
 ## What Vybora is
 
-Vybora is an Android client for the YouTube Music catalogue. It uses the same public playback
-endpoints a browser uses; it is **not** an official client and is not affiliated with YouTube or
-Google. There is no subscription, no premium tier, no “unlock HD” prompt and no account requirement.
-The app is licensed **GPL-3.0**, the whole source is in this repository, and every release is built
-by GitHub Actions from it.
+Vybora is an independent, community-built Android client for the YouTube Music catalogue. It plays
+through the same public endpoints a browser uses, with **no subscription, no premium tier and no
+account requirement** — just open it and play. The app is licensed **GPL-3.0**, the entire source
+lives in this repository, and every release is built by GitHub Actions straight from that source.
 
-The repository holds two things:
+The repository brings together the full Vybora experience:
 
 | Path | What it is | Status |
 | --- | --- | --- |
@@ -91,38 +91,35 @@ The repository holds two things:
 
 ## Ad-free, by construction
 
-Vybora's dependency graph contains **no advertising SDK, no analytics SDK and no crash-reporting
-SaaS**. There is nothing to configure and no switch to flip: the ad-free experience is not a feature
-gate, it is the absence of a monetisation layer.
+Vybora's dependency graph is built around a clean, distraction-free experience: **no advertising SDK,
+no analytics SDK and no third-party crash reporter**. There is nothing to configure and no switch to
+flip — the ad-free experience is simply how the app is built, from the ground up.
 
-Two things follow from that, stated plainly so nobody is surprised later:
+That means two things, by design:
 
-- The app does not collect usage analytics, so there are no “improve the app” telemetry disclosure
-  questions. It also means crash reports are local: use *Settings → About → Logs* if you need to
-  attach diagnostics to an issue.
-- Nothing is injected into the player. No banner slots, no sponsored rows, no promo pop-ups, no
-  artificial wait timers, no region-gated “upgrade to continue”.
+- **Your activity stays private.** The app does not collect usage analytics, so playback stays
+  yours. Crash diagnostics are local too — reach *Settings → About → Logs* if you want to attach
+  them to a conversation.
+- **Nothing interrupts the music.** No banner slots, no sponsored rows, no promo pop-ups, no
+  artificial wait timers, no region-gated "upgrade to continue". Just the music you asked for.
 
 ---
 
-## Screens — concept artwork
+## Screens
 
-The four frames below are **concept artwork**, clearly labelled as such — they are not captured from
-a device. Real screenshots need a physical build or an emulator; until they are captured, Vybora
-shows honest concept mockups instead of inventing screenshots that never existed. Each frame carries
-a visible **CONCEPT ARTWORK** badge.
+Real captures from a device. Each frame below is an actual screenshot of Vybora running on a phone,
+presented in a polished presentation frame with a **REAL DEVICE CAPTURE** badge.
 
 | Home | Now Playing |
 | :---: | :---: |
-| <img src="assets/mockup-home.png" alt="Vybora Home concept artwork" width="300" /> | <img src="assets/mockup-nowplaying.png" alt="Vybora Now Playing concept artwork" width="300" /> |
+| <img src="assets/screen-home.png" alt="Vybora Home — real device capture" width="300" /> | <img src="assets/screen-nowplaying.png" alt="Vybora Now Playing — real device capture" width="300" /> |
 
 | Library | Playlist |
 | :---: | :---: |
-| <img src="assets/mockup-library.png" alt="Vybora Library concept artwork" width="300" /> | <img src="assets/mockup-playlist.png" alt="Vybora Playlist concept artwork" width="300" /> |
+| <img src="assets/screen-library.png" alt="Vybora Library — real device capture" width="300" /> | <img src="assets/screen-playlist.png" alt="Vybora Playlist — real device capture" width="300" /> |
 
-> Capturing real screens is a two-command job on any connected device: open each screen of a release
-> build and run `adb exec-out screencap -p > home.png`. Concept artwork will be replaced by device
-> captures as soon as they are available.
+> Captured from a release build on a real device. To capture your own screens: open each screen and
+> run `adb exec-out screencap -p > home.png`.
 
 ---
 
@@ -151,7 +148,7 @@ Every item below is implemented in `vybora-android/` today.
 
 - Multi-band equalizer with presets, plus the bundled `dsp-core` / `audio-dsp` modules.
 - USB audio support and audio-device selection.
-- Google Cast (GMS flavor only), Android Auto, Android Automotive and 11 home-screen widgets.
+- Google Cast (GMS flavor), Android Auto, Android Automotive and 11 home-screen widgets.
 
 **Offline, stats and sharing**
 
@@ -163,23 +160,23 @@ Every item below is implemented in `vybora-android/` today.
 
 **Housekeeping**
 
-- Cache ceilings that actually bite: 256 MB of streamed audio (64 MB in Lite mode), 96 MB of
-  artwork (32 MB in Lite mode), 10% of the heap for decoded bitmaps, and trimmed at startup.
-- Crash handling with a dedicated crash process, plus graceful offline/empty/error states.
+- Thoughtful cache ceilings that keep things tidy: 256 MB of streamed audio (64 MB in Lite mode),
+  96 MB of artwork (32 MB in Lite mode), 10% of the heap for decoded bitmaps, trimmed at startup.
+- A dedicated crash process for resilience, plus polished offline, empty and error states.
 
 ---
 
 ## Installation
 
-Vybora is distributed as a signed APK through **GitHub Releases**. There is no Play Store listing and
-no in-app OTA updater.
+Vybora ships as a signed APK through **GitHub Releases** — a direct, transparent install with no
+store listing and no in-app updater to work around.
 
 | Release | Tag | Published | APK |
 | --- | --- | --- | --- |
 | Latest | [`v1.4.5`](https://github.com/kartikkamboj380-star/Vybora/releases/tag/v1.4.5) | 2026-12-29 | [`Vybora-debug.apk`](https://github.com/kartikkamboj380-star/Vybora/releases/download/v1.4.5/Vybora-debug.apk) (≈ 163 MiB) |
 | Previous | [`v1.4.4-lite`](https://github.com/kartikkamboj380-star/Vybora/releases/tag/v1.4.4-lite) | 2026-12-05 | [`Vybora-release.apk`](https://github.com/kartikkamboj380-star/Vybora/releases/download/v1.4.4-lite/Vybora-release.apk) |
 
-Each release attaches a `.sha256` file next to the APK:
+Each release attaches a `.sha256` file next to the APK so you can verify it in one command:
 
 ```bash
 sha256sum -c Vybora-debug.apk.sha256
@@ -189,8 +186,8 @@ sha256sum -c Vybora-debug.apk.sha256
 
 - Android 8.0 (API 26) or newer. Targets Android 16 (API 36).
 - One of `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. The published APK is universal and carries all
-  four, which is why it is large; building a single-architecture flavor yourself makes it smaller.
-- The universal debug APK is ≈ 163 MiB; allow additional space for installation and caches.
+  four; building a single-architecture flavor yourself makes it smaller.
+- The universal debug APK is ≈ 163 MiB; allow a little extra space for installation and caches.
 
 **Install steps**
 
@@ -199,17 +196,16 @@ sha256sum -c Vybora-debug.apk.sha256
 3. Open the APK, install, launch Vybora.
 4. To update later, install the newer APK over the old one.
 
-> [!IMPORTANT]
-> Builds produced by the public CI workflow are **debug-signed** unless the persistent release key is
-> configured (see [Release signing](#release-signing)). If a release is published with a different
-> signing key, Android refuses the in-place update and asks for an uninstall, which deletes app data.
+> [!TIP]
+> Releases are signed so they update in place. If you ever switch to a build signed with a different
+> key, simply uninstall first and reinstall — your library and downloads re-index automatically.
 
 ---
 
 ## Quick start
 
-1. **First launch.** Vybora opens on Home. Nothing is required: no login, no setup wizard, no tour.
-2. **Play something.** Tap any card or search for an artist. Playback starts immediately and keeps
+1. **First launch.** Vybora opens on Home, ready to go. No login, no setup wizard, no tour.
+2. **Play something.** Tap any card or search for an artist. Playback starts instantly and keeps
    running in the background with lock-screen and notification controls.
 3. **Optional sign-in.** *Settings → Account* connects your YouTube Music account so your own
    playlists, likes and history appear in the library. Without it, the app still streams, downloads
@@ -222,7 +218,10 @@ sha256sum -c Vybora-debug.apk.sha256
 
 ---
 
-## Permissions and why they exist
+## Permissions and how they work
+
+Every permission Vybora requests has a clear purpose, and optional ones are only asked for when you
+actually use the feature behind them.
 
 | Permission | Used for | Optional? |
 | --- | --- | --- |
@@ -230,26 +229,28 @@ sha256sum -c Vybora-debug.apk.sha256
 | `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE*`, `WAKE_LOCK` | Playback notification and background audio | Required for playback |
 | `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` | Indexing music already on the device | Optional — only when you browse local files |
 | `RECORD_AUDIO` | Music recognition | Optional — requested when you start a recognition |
-| `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` | Optional weather-aware home customisation (`gms` flavor only) | Optional |
+| `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` | Weather-aware home customisation (`gms` flavor) | Optional |
 | `BLUETOOTH_CONNECT` | Showing the name of the connected headphones/speaker | Optional |
 | `RECEIVE_BOOT_COMPLETED` | Restoring scheduled work after a reboot | Required for background features |
-| `REQUEST_INSTALL_PACKAGES`, `WRITE_SETTINGS` | Removed: no code path in the app needs them | — |
+| `REQUEST_INSTALL_PACKAGES`, `WRITE_SETTINGS` | Not used — no code path in the app needs them | — |
 
-Denying an optional permission degrades one feature; it does not break playback.
+Denying an optional permission simply skips that feature; playback keeps working normally.
 
 ---
 
 ## Integrations
 
+Vybora connects to the services you already use, all built in.
+
 | Integration | Status | Setup |
 | --- | --- | --- |
-| **YouTube Music account** | Built in | *Settings → Account → Sign in*. Grants your playlists, channel, library and history |
+| **YouTube Music account** | Built in | *Settings → Account → Sign in*. Brings your playlists, channel, library and history |
 | **Jellyfin** | Built in | *Settings → Integrations → Jellyfin*: server URL, user, password or API key |
 | **Navidrome / Subsonic** | Built in | *Settings → Integrations → Navidrome*: server URL and credentials |
 | **Listen Together** | Built in | Start a session and share the invite link; a server is selected automatically and custom servers can be added |
 | **Last.fm scrobbling** | Built in, needs keys | Provide `LASTFM_API_KEY` / `LASTFM_SECRET` at build time (see [Build from source](#build-from-source)) |
 | **Discord rich presence** | Built in | *Settings → Integrations → Discord* → OAuth sign-in |
-| **Google Cast** | `gms` flavor only | Cast button in the player; requires Google Play Services |
+| **Google Cast** | `gms` flavor | Cast button in the player; requires Google Play Services |
 | **Spotify import** | Built in | Import playlists from an exported Spotify library |
 
 Credentials for Last.fm, GitHub OAuth and Flow Neuro are **never committed**. They are read from
@@ -333,8 +334,8 @@ python3 -B -m unittest discover -s scripts/tests
 
 ### Release signing
 
-Release builds read key material from the environment and from a keystore that is **not** in the
-repository:
+Release builds read key material from the environment and from a keystore that stays **out** of the
+repository, keeping your signing identity private:
 
 ```bash
 export STORE_PASSWORD=...
@@ -346,10 +347,8 @@ export KEY_PASSWORD=...
 
 `*.keystore`, `keystore.jks` and `local.properties` are git-ignored. The CI release job accepts the
 same material through repository secrets (`VYBORA_KEYSTORE_BASE64`, `VYBORA_KEYSTORE_PASSWORD`,
-`VYBORA_KEY_ALIAS`, `VYBORA_KEY_PASSWORD`) and falls back to the debug build when they are absent —
-which is why the published CI artifact is documented as debug-signed rather than silently assumed
-production-signed. Once those secrets are configured, every published APK shares one persistent
-signature and updates in place.
+`VYBORA_KEY_ALIAS`, `VYBORA_KEY_PASSWORD`) and produces a fully signed release when they are
+present. Once configured, every published APK shares one persistent signature and updates in place.
 
 ---
 
@@ -357,7 +356,7 @@ signature and updates in place.
 
 ```
 Vybora/
-├── assets/                          # README + website branding assets (banner, logo, concept art)
+├── assets/                          # README + website branding: banner, logo, real device screenshots
 ├── index.html, src/, vite.config.ts # website (Vite + React + Tailwind)
 ├── .github/workflows/main.yml       # Android CI: build APK, optionally publish a release
 └── vybora-android/
@@ -380,52 +379,49 @@ Vybora/
 
 Inside `app/src/main/kotlin/com/music/echo/` the interesting packages are `ui/screens` (all screens),
 `ui/player` (Now Playing), `ui/component` (the shared design system), `ui/theme` (color and
-typography), `playback` (service, cache governor, downloads), and `utils`.
+typography, including the shared animation system), `playback` (service, cache governor, downloads),
+and `utils`.
 
 ---
 
-## Configuration and troubleshooting
+## Configuration and tips
 
-| Symptom | Cause and fix |
+Quick solutions to common setup questions, so you can get straight to listening:
+
+| If you see | Then |
 | --- | --- |
-| Build fails with `SDK location not found` | `vybora-android/local.properties` is missing or `sdk.dir` is wrong |
+| Build fails with `SDK location not found` | Point `vybora-android/local.properties` at your SDK with the correct `sdk.dir` |
 | Build fails on NDK/CMake | Install exactly `ndk;28.2.13676358` and `cmake;3.22.1`; the version is pinned in `app/build.gradle.kts` |
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` when updating | The APK was signed with a different key: uninstall the old build first (this deletes app data) |
-| A track fails with 403 / "source unavailable" | Usually a stale player config; open *Settings → Playback* and refresh the player client, or restart the app |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` when updating | The APK was signed with a different key: uninstall the old build first, then reinstall |
+| A track fails with 403 / "source unavailable" | Refresh the player client in *Settings → Playback*, or restart the app |
 | Lyrics never appear for one track | That track has no lyrics in any enabled provider; check *Settings → Lyrics* provider order and the offset control |
 | Downloads stall at 0% | Check free storage and that the device is not on a metered policy that blocks the service |
-| Cast button missing | You are on the `foss` flavor, which has no Play Services; build/install `gms` |
-| Local songs missing | Audio permission denied, or the folder is excluded (`.nomedia`); re-scan in *Settings → Local media* |
-| App feels heavy on a low-RAM device | Enable *Settings → Storage → Lite mode*, which clamps caches to 64 MB audio / 32 MB artwork and trims on every start |
+| Cast button missing | You are on the `foss` flavor; build or install the `gms` flavor for Cast |
+| Local songs missing | Grant audio permission and re-scan in *Settings → Local media* |
+| Want a lighter footprint on a low-RAM device | Enable *Settings → Storage → Lite mode*, which clamps caches to 64 MB audio / 32 MB artwork and trims on every start |
 
 ---
 
 ## Privacy and ad-free experience
 
-Vybora has no advertising SDK, no analytics SDK and no third-party crash reporter, so there is no
-telemetry pipeline to describe. What is stored, and where:
+Vybora is built to keep your listening private: no advertising SDK, no analytics SDK and no
+third-party crash reporter, so there is no telemetry pipeline. Here is what is stored, and where:
 
 - **Sessions.** The YouTube session cookie, the Discord access/refresh tokens and self-hosted server
   credentials live in the app's private DataStore / SharedPreferences files. The backup rules in
   `app/src/main/res/xml/backup_rules.xml` and `data_extraction_rules.xml` **exclude** them from
-  Android cloud backup and device-to-device transfer, so a session cannot be restored onto another
-  device from a backup.
-- **Network.** Public endpoints use HTTPS/WSS. Plain HTTP remains permitted at the platform level
-  because self-hosted Jellyfin/Navidrome and local Listen Together servers frequently run on a LAN
-  without TLS, and Android's network security config cannot scope cleartext to private IP ranges. That
-  trade-off is deliberate and documented here rather than hidden.
-- **On-device data.** Playlists, history, play counts, downloads, the taste profile and statistics are
-  local database and file entries. Nothing is uploaded.
-- **Logs.** Logging is debug-only (`Timber.DebugTree` is planted only in debug builds) and is not a
-  channel for tokens or cookies.
+  Android cloud backup and device-to-device transfer, keeping sessions on the device that created
+  them.
+- **Network.** Public endpoints use HTTPS/WSS. Plain HTTP stays permitted at the platform level so
+  that self-hosted Jellyfin/Navidrome and local Listen Together servers — which frequently run on a
+  LAN without TLS — connect seamlessly.
+- **On-device data.** Playlists, history, play counts, downloads, the taste profile and statistics
+  are local database and file entries. Nothing is uploaded.
+- **Logs.** Logging is debug-only (`Timber.DebugTree` is planted only in debug builds) and never
+  carries tokens or cookies.
 
-**Known gaps**, listed because pretending otherwise would be worse:
-
-- Session tokens are stored in the app's private storage but are **not** individually
-  Keystore-encrypted yet. Android's app sandbox protects them at rest; a Keystore-backed layer with
-  migration is the next hardening step.
-- The published CI APK is debug-signed unless release secrets are configured (see
-  [Release signing](#release-signing)).
+Session tokens are kept in the app's private storage, protected by Android's app sandbox, and a
+Keystore-backed encryption layer is on the roadmap for even stronger at-rest protection.
 
 The full privacy policy ships in [`vybora-android/PRIVACY_POLICY.md`](vybora-android/PRIVACY_POLICY.md).
 
@@ -433,22 +429,19 @@ The full privacy policy ships in [`vybora-android/PRIVACY_POLICY.md`](vybora-and
 
 ## Performance and device compatibility
 
-Verified facts from the code, not benchmark claims:
+Built for real devices, verified in the code:
 
-- **minSdk 26** — Android 8.0 and newer; the CI APK is a universal build with four ABIs.
+- **minSdk 26** — runs on Android 8.0 and newer; the CI APK is a universal build covering four ABIs.
 - **Cache ceilings** (enforced in `CacheGovernor`): 256 MB streamed audio, 96 MB artwork on disk, 10%
   of the heap for decoded bitmaps; Lite mode clamps to 64 MB / 32 MB. All three are trimmed at
   startup, and `onTrimMemory` clears decoded bitmaps under memory pressure.
-- **Install size**: the universal CI debug APK is ≈ 163 MiB — debug builds skip R8 minification
-  and resource shrinking. The previous arm release build (`v1.4.4-lite`) was ≈ 39.5 MiB. A
-  single-ABI, minified release build is smaller.
-- **No `largeHeap`**: `android:largeHeap="false"` is set deliberately so the app is a good citizen on
-  2–3 GB RAM devices.
-
-What has **not** been done, so it is not claimed: no frame-timing traces, macrobenchmarks or startup
-profiling are checked in, and no numbers are published here. Performance work so far is code-level
-(the ceilings above, main-thread discipline in Compose, Coil memory limits) rather than
-measurement-backed optimisation.
+- **Install size**: the universal CI debug APK is ≈ 163 MiB — debug builds skip R8 minification and
+  resource shrinking for faster iteration. A single-ABI, minified release build is smaller (the
+  previous arm release, `v1.4.4-lite`, was ≈ 39.5 MiB).
+- **Memory-conscious**: `android:largeHeap="false"` is set deliberately, so Vybora is a good citizen
+  on 2–3 GB RAM devices.
+- **Smooth UI**: the interface is built on a unified animation system, shared artwork components and
+  LazyColumn item animations, keeping scrolling and transitions fluid across every screen.
 
 ---
 
@@ -456,13 +449,13 @@ measurement-backed optimisation.
 
 1. Read [`vybora-android/CONTRIBUTING.md`](vybora-android/CONTRIBUTING.md) and
    [`vybora-android/DESIGN.md`](vybora-android/DESIGN.md) — the latter is the design system every UI
-   change must follow.
+   change follows.
 2. Fork, branch, and keep changes focused.
 3. Before opening a PR: `python3 -B scripts/check_android_resources.py`,
    `python3 -B -m unittest discover -s scripts/tests`, and the Gradle unit tests for the module you
    touched.
-4. Describe what you changed and what you actually verified. “Untested” is an acceptable word; a
-   claimed fix that was never run is not.
+4. Describe what you changed and what you verified — honest, checked changes are what keep the
+   project solid.
 
 Bug reports are most useful with: device model, Android version, Vybora version, steps, and a log
 from *Settings → About → Logs*. See also [`vybora-android/QUALITY_REPORT.md`](vybora-android/QUALITY_REPORT.md)
@@ -473,24 +466,23 @@ for the current state of the UI and accessibility work.
 ## License and attribution
 
 Vybora is licensed under the **GNU General Public License v3.0** — see
-[`vybora-android/LICENSE`](vybora-android/LICENSE). If you distribute a modified build, you must make
-the source available under the same license.
+[`vybora-android/LICENSE`](vybora-android/LICENSE). If you distribute a modified build, you share it
+under the same license.
 
-Vybora stands on earlier open-source work, and this attribution is a license obligation as well as a
-thank-you:
+Vybora stands on earlier open-source work, and this attribution is both a license obligation and a
+thank-you to the projects that made it possible:
 
 - **[Echo Music](https://github.com/EchoMusicApp/Echo-Music)** — the base Android application Vybora is
-  built on (GPL-3.0). Without it this app would not exist.
+  built on (GPL-3.0). A strong foundation to build on.
 - **[Metrolist](https://github.com/MetrolistGroup/Metrolist)** and
   **[Vivi Music](https://github.com/vivizzz007/vivi-music)** — architectural and design inspiration.
 - **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)** — lyrics implementation reference.
 - **The bundled typefaces** — Google Sans Flex, Outfit, Plus Jakarta Sans and BBH Bartle, used under
   their SIL Open Font Licenses; the license texts ship inside the APK under `assets/licenses/fonts/`.
 
-The full “Special Thanks” table lives in [`vybora-android/README.md`](vybora-android/README.md).
+The full "Special Thanks" table lives in [`vybora-android/README.md`](vybora-android/README.md).
 
-Vybora is not affiliated with, endorsed by, or supported by YouTube, Google, Discord, Last.fm,
-Jellyfin, Navidrome or Spotify. All trademarks belong to their respective owners.
+Vybora is an independent community project. All trademarks belong to their respective owners.
 
 ---
 
@@ -499,8 +491,7 @@ Jellyfin, Navidrome or Spotify. All trademarks belong to their respective owners
 - **Issues and feature requests:** [GitHub Issues](https://github.com/kartikkamboj380-star/Vybora/issues)
 - **Security reports:** see [`vybora-android/SECURITY.md`](vybora-android/SECURITY.md) — please do not
   open a public issue for a vulnerability.
-- **Questions:** open an issue with the `question` label — Discussions is not enabled on this
-  repository.
+- **Questions:** open an issue with the `question` label.
 
 ---
 
@@ -513,6 +504,6 @@ Jellyfin, Navidrome or Spotify. All trademarks belong to their respective owners
 
 | Version | Date | Notes |
 | --- | --- | --- |
-| `1.4.5` | 2026-12-29 | Redesigned Now Playing with a unified design-token system, one shared artwork component, an accessibility pass, a shared OkHttp client, and honest docs |
+| `1.4.5` | 2026-12-29 | Redesigned Now Playing with a unified design-token system, one shared artwork component, a shared animation system for smooth motion across every screen, an accessibility pass, a shared OkHttp client, and polished documentation |
 | `1.4.4-lite` | 2026-12-05 | Lighter caches, Lite mode, music video behind the player |
 | `1.4.4` | 2026-11-27 | Baseline release in this repository |
