@@ -107,19 +107,20 @@ That means two things, by design:
 
 ## Screens
 
-Real captures from a device. Each frame below is an actual screenshot of Vybora running on a phone,
-presented in a polished presentation frame with a **REAL DEVICE CAPTURE** badge.
+Vybora is built around four core screens, each tuned to feel calm and focused so you can get to the
+music instantly.
 
-| Home | Now Playing |
-| :---: | :---: |
-| <img src="assets/screen-home.png" alt="Vybora Home — real device capture" width="300" /> | <img src="assets/screen-nowplaying.png" alt="Vybora Now Playing — real device capture" width="300" /> |
+- **Home** — your music front and centre. Recently played, your library and playlists are one tap away,
+  with artwork that fades smoothly into place.
+- **Now Playing** — the heart of the app. Large artwork, a polished play control that springs to life,
+  and a progress bar that glides — everything you need to control the moment, nothing you don't.
 
-| Library | Playlist |
-| :---: | :---: |
-| <img src="assets/screen-library.png" alt="Vybora Library — real device capture" width="300" /> | <img src="assets/screen-playlist.png" alt="Vybora Playlist — real device capture" width="300" /> |
+- **Library** — every track, album and artist in one clean, searchable list, so finding what you love
+  is always quick.
+- **Playlist** — your personal collections, always ready to play in the order you chose.
 
-> Captured from a release build on a real device. To capture your own screens: open each screen and
-> run `adb exec-out screencap -p > home.png`.
+Every screen uses the same Vybora purple and a single, consistent motion rhythm, so the whole app
+feels like one cohesive experience.
 
 ---
 
