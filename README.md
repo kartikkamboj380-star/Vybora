@@ -176,7 +176,7 @@ no in-app OTA updater.
 
 | Release | Tag | Published | APK |
 | --- | --- | --- | --- |
-| Latest | [`v1.4.5`](https://github.com/kartikkamboj380-star/Vybora/releases/tag/v1.4.5) | 2026-12-29 | [`Vybora-debug.apk`](https://github.com/kartikkamboj380-star/Vybora/releases/download/v1.4.5/Vybora-debug.apk) (≈ 40 MiB) |
+| Latest | [`v1.4.5`](https://github.com/kartikkamboj380-star/Vybora/releases/tag/v1.4.5) | 2026-12-29 | [`Vybora-debug.apk`](https://github.com/kartikkamboj380-star/Vybora/releases/download/v1.4.5/Vybora-debug.apk) (≈ 163 MiB) |
 | Previous | [`v1.4.4-lite`](https://github.com/kartikkamboj380-star/Vybora/releases/tag/v1.4.4-lite) | 2026-12-05 | [`Vybora-release.apk`](https://github.com/kartikkamboj380-star/Vybora/releases/download/v1.4.4-lite/Vybora-release.apk) |
 
 Each release attaches a `.sha256` file next to the APK:
@@ -190,7 +190,7 @@ sha256sum -c Vybora-debug.apk.sha256
 - Android 8.0 (API 26) or newer. Targets Android 16 (API 36).
 - One of `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. The published APK is universal and carries all
   four, which is why it is large; building a single-architecture flavor yourself makes it smaller.
-- Roughly 200 MB of free storage for the app plus caches.
+- The universal debug APK is ≈ 163 MiB; allow additional space for installation and caches.
 
 **Install steps**
 
@@ -439,7 +439,9 @@ Verified facts from the code, not benchmark claims:
 - **Cache ceilings** (enforced in `CacheGovernor`): 256 MB streamed audio, 96 MB artwork on disk, 10%
   of the heap for decoded bitmaps; Lite mode clamps to 64 MB / 32 MB. All three are trimmed at
   startup, and `onTrimMemory` clears decoded bitmaps under memory pressure.
-- **Install size**: the universal release APK is ≈ 40 MiB. A single-ABI build is smaller.
+- **Install size**: the universal CI debug APK is ≈ 163 MiB — debug builds skip R8 minification
+  and resource shrinking. The previous arm release build (`v1.4.4-lite`) was ≈ 39.5 MiB. A
+  single-ABI, minified release build is smaller.
 - **No `largeHeap`**: `android:largeHeap="false"` is set deliberately so the app is a good citizen on
   2–3 GB RAM devices.
 
