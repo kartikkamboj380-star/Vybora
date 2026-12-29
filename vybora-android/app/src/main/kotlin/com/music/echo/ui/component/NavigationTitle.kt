@@ -73,7 +73,7 @@ fun NavigationTitle(
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clickable(enabled = onClick != null) { onClick?.invoke() }
         .padding(horizontal = VyboraSpacing.md, vertical = VyboraSpacing.xs)
-        .graphicsLayer { alpha = enterAlpha }
+        .graphicsLayer { alpha = enterAlpha.value }
   ) {
     thumbnail?.invoke()
 

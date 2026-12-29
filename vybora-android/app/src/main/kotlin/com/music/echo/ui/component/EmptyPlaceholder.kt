@@ -58,8 +58,8 @@ fun EmptyPlaceholder(
         .fillMaxSize()
         .padding(horizontal = 32.dp, vertical = 24.dp)
         .graphicsLayer {
-          translationY = 10.dp.toPx() * (1f - enterProgress)
-          alpha = enterProgress
+          translationY = 10.dp.toPx() * (1f - enterProgress.value)
+          alpha = enterProgress.value
         },
   ) {
     Box(
