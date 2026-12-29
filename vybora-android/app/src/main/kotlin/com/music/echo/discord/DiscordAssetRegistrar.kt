@@ -1,6 +1,7 @@
 package echo.music.iad1tya.discord
 
 import echo.music.iad1tya.BuildConfig
+import echo.music.iad1tya.utils.SharedHttp
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -8,7 +9,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
@@ -19,7 +19,7 @@ object DiscordAssetRegistrar {
   private const val TAG = "DiscordAssetRegistrar"
   private const val API_BASE = "https://discord.com/api/v10"
 
-  private val client = OkHttpClient()
+  private val client = SharedHttp.client
   private val cache = ConcurrentHashMap<String, String>()
   private val mutex = Mutex()
 

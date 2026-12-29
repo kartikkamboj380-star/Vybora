@@ -1,18 +1,18 @@
 package echo.music.iad1tya.data
 
 import echo.music.iad1tya.models.SponsorBlockSegment
+import echo.music.iad1tya.utils.SharedHttp
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import timber.log.Timber
 
 @Singleton
 class SponsorBlockRepository @Inject constructor() {
-  private val client = OkHttpClient.Builder().build()
+  private val client = SharedHttp.client
   private val cache = mutableMapOf<String, List<SponsorBlockSegment>>()
 
   suspend fun getSkipSegments(videoId: String): List<SponsorBlockSegment> =
