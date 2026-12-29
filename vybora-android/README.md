@@ -14,7 +14,7 @@ streaming, lyrics, audio processing and UI can evolve independently.
 
 - **Package / applicationId:** `com.vybora.music` (namespace `echo.music.iad1tya` is kept for migration
   stability and is not user-visible)
-- **Version:** 1.4.4 (`versionCode` 165)
+- **Version:** 1.4.5 (`versionCode` 166)
 - **minSdk 26** (Android 8.0), **targetSdk 36**, **compileSdk 37**
 - **License:** GPL-3.0 — see [LICENSE](LICENSE)
 - **Distribution:** signed APKs on [GitHub Releases](https://github.com/kartikkamboj380-star/Vybora/releases);
@@ -26,10 +26,12 @@ property of the dependency graph, not a promise.
 
 ---
 
-## Screenshots
+## Screens
 
-**TODO — no app screenshots are checked in yet.** This README deliberately shows none rather than
-mockups. Capture them from a real build:
+**No device screenshots are checked in yet.** The root [README](../README.md) shows clearly-labelled
+**concept artwork** (Home, Now Playing, Library, Playlist) instead of inventing screenshots that were
+never captured; each frame carries a visible CONCEPT ARTWORK badge. Capture real screens from a
+release build when you have a device or emulator:
 
 ```bash
 adb exec-out screencap -p > screens/home.png

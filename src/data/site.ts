@@ -11,12 +11,12 @@
 export const repoUrl = "https://github.com/kartikkamboj380-star/Vybora";
 
 export const release = {
-  version: "1.4.4",
-  tag: "v1.4.4-lite",
-  published: "5 December 2026",
-  size: "≈ 39.5 MiB",
-  apkUrl: `${repoUrl}/releases/download/v1.4.4-lite/Vybora-release.apk`,
-  checksumUrl: `${repoUrl}/releases/download/v1.4.4-lite/Vybora-release.apk.sha256`,
+  version: "1.4.5",
+  tag: "v1.4.5",
+  published: "29 December 2026",
+  size: "≈ 40 MiB",
+  apkUrl: `${repoUrl}/releases/download/v1.4.5/Vybora-debug.apk`,
+  checksumUrl: `${repoUrl}/releases/download/v1.4.5/Vybora-debug.apk.sha256`,
   pageUrl: `${repoUrl}/releases/latest`,
   allReleasesUrl: `${repoUrl}/releases`,
 } as const;
@@ -122,15 +122,6 @@ export const features: Feature[] = [
     tag: "Verified",
   },
 ];
-
-export const screensPending = [
-  "Home / library",
-  "Now playing",
-  "Lyrics",
-  "Search",
-  "Equalizer",
-  "Settings",
-] as const;
 
 export const integrations = [
   { name: "YouTube Music", detail: "Streaming catalogue and account sync", kind: "Built in" },
