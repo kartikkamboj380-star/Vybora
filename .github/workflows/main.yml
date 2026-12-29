@@ -7,6 +7,16 @@ on:
         description: "Publish the APK as a GitHub release under this tag (e.g. v1.4.4). Leave empty to build only."
         required: false
         type: string
+      abi:
+        description: "ABI flavor to build. 'arm64' is the fast compile check; releases must use 'universal'."
+        required: false
+        default: universal
+        type: choice
+        options:
+          - universal
+          - arm64
+          - armeabi
+          - x86_64
   push:
     branches: [main]
     paths:
@@ -121,16 +131,36 @@ jobs:
               >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Build universal GMS APK
+          # A single-ABI build compiles the same Kotlin as the universal one but runs the NDK
+          # toolchain once instead of four times, so it is the sane choice for a compile check.
+          # Releases stay universal, because that is the APK people actually download.
+          ABI="${{ inputs.abi }}"
+          if [ -z "$ABI" ]; then ABI=universal; fi
+          case "$ABI" in
+            universal) ABI_FLAVOR=Universal ;;
+            arm64) ABI_FLAVOR=Arm64 ;;
+            armeabi) ABI_FLAVOR=Armeabi ;;
+            x86_64) ABI_FLAVOR=X86_64 ;;
+            *)
+              echo "::error::Unknown abi input '$ABI'."
+              exit 1
+              ;;
+          esac
+          echo "ABI_FLAVOR=$ABI_FLAVOR" >> "$GITHUB_ENV"
+          echo "ABI=$ABI" >> "$GITHUB_ENV"
+          echo "### Building the $ABI flavor" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build GMS APK
         env:
           STORE_PASSWORD: ${{ secrets.VYBORA_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.VYBORA_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.VYBORA_KEY_PASSWORD }}
         run: |
+          set -o pipefail
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            TASK=:app:assembleUniversalGmsRelease
+            TASK=:app:assemble${ABI_FLAVOR}GmsRelease
           else
-            TASK=:app:assembleUniversalGmsDebug
+            TASK=:app:assemble${ABI_FLAVOR}GmsDebug
           fi
           echo "Building $TASK"
           ./gradlew "$TASK" \
@@ -145,10 +175,11 @@ jobs:
       # closest thing to behavioural verification a headless runner can give us.
       - name: Run JVM unit tests
         run: |
+          set -o pipefail
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            TASK=:app:testUniversalGmsReleaseUnitTest
+            TASK=:app:test${ABI_FLAVOR}GmsReleaseUnitTest
           else
-            TASK=:app:testUniversalGmsDebugUnitTest
+            TASK=:app:test${ABI_FLAVOR}GmsDebugUnitTest
           fi
           echo "Running $TASK"
           ./gradlew "$TASK" \
@@ -194,7 +225,7 @@ jobs:
         run: |
           mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
           if [ "${#apks[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one universal GMS APK, found ${#apks[@]}."
+            echo "::error::Expected exactly one $ABI GMS APK, found ${#apks[@]}."
             printf '%s\n' "${apks[@]}"
             exit 1
           fi
@@ -298,6 +329,15 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
+      - name: Require a universal build for releases
+        env:
+          ABI: ${{ inputs.abi }}
+        run: |
+          if [ -n "${ABI:-}" ] && [ "$ABI" != "universal" ]; then
+            echo "::error::A release must be built with abi=universal, not '$ABI'."
+            exit 1
+          fi
 
       - name: Download the built APK
         uses: actions/download-artifact@v7.0.0
