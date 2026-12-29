@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.theme
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -55,10 +56,10 @@ object VyboraTween {
 object VyboraSpring {
 
   /** A calm, slightly underdamped spring — responsive but never bouncy. */
-  val control: Spring<Float> = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)
+  val control: AnimationSpec<Float> = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)
 
   /** A softer spring for larger, weightier movements. */
-  val gentle: Spring<Float> = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
+  val gentle: AnimationSpec<Float> = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
 }
 
 /** Enter/exit builders on the shared specs, so call sites stay short and consistent. */

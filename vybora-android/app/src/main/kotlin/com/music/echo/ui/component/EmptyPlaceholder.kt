@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,12 +48,8 @@ fun EmptyPlaceholder(
 ) {
   // A calm fade-and-rise on enter, so an empty screen feels like it settles into place instead of
   // popping in. It animates once on first composition and never re-triggers on recomposition.
-  val enterProgress by animateFloatAsState(
-    targetValue = 1f,
-    initialValue = 0f,
-    animationSpec = VyboraTween.normal,
-    label = "emptyPlaceholderEnter",
-  )
+  val enterProgress = remember { Animatable(0f) }
+  LaunchedEffect(Unit) { enterProgress.animateTo(1f, animationSpec = VyboraTween.normal) }
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
