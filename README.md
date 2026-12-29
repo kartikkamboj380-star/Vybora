@@ -16,7 +16,7 @@ Actions from it.
   ·
   <a href="#build-from-source">Build from source</a>
   ·
-  <a href="#privacy--security">Privacy notes</a>
+  <a href="#privacy-and-security">Privacy notes</a>
   ·
   <a href="vybora-android/README.md">Android app documentation</a>
 </p>
@@ -36,7 +36,7 @@ Actions from it.
 - [Build from source](#build-from-source)
 - [Project structure](#project-structure)
 - [Configuration and troubleshooting](#configuration-and-troubleshooting)
-- [Privacy and security](#privacy--security)
+- [Privacy and security](#privacy-and-security)
 - [Performance and device compatibility](#performance-and-device-compatibility)
 - [Contributing](#contributing)
 - [License and credits](#license-and-credits)
