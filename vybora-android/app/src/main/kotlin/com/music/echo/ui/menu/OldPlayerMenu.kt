@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -44,7 +45,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
-
 import androidx.compose.runtime.LaunchedEffect
 import echo.music.iad1tya.ui.component.DefaultDialog
 import androidx.compose.material3.TextButton
@@ -240,7 +240,7 @@ fun OldPlayerMenu(
           contentAlignment = Alignment.CenterStart,
           modifier =
             Modifier.fillParentMaxWidth()
-              .height(ListItemHeight)
+              .heightIn(min = ListItemHeight)
               .clickable {
                 navController.navigate("artist/${artist.id}")
                 showSelectArtistDialog = false

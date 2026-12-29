@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,14 +71,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.zIndex
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
-import coil3.request.ImageRequest
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
@@ -104,7 +103,6 @@ import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.queues.LocalAlbumRadio
-import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.utils.joinByBullet
 import echo.music.iad1tya.utils.makeTimeString
@@ -159,7 +157,7 @@ inline fun ListItem(
             }
         )
         .then(modifier)
-        .height(ListItemHeight)
+        .heightIn(min = ListItemHeight)
   ) {
     Box(
       modifier = Modifier.padding(start = 12.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
@@ -545,13 +543,7 @@ fun ArtistListItem(
     badges = badges,
     thumbnailContent = {
       ArtworkImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(artist.artist.thumbnailUrl?.resize(544, 544))
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+        model = rememberArtworkRequest(artist.artist.thumbnailUrl),
         contentDescription = null,
         modifier = Modifier.size(ListThumbnailSize),
         shape = RoundedCornerShape(ThumbnailCornerRadius)
@@ -581,13 +573,7 @@ fun ArtistGridItem(
     badges = badges,
     thumbnailContent = {
       ArtworkImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(artist.artist.thumbnailUrl?.resize(544, 544))
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+        model = rememberArtworkRequest(artist.artist.thumbnailUrl),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
@@ -1370,13 +1356,7 @@ fun ItemThumbnail(
   ) {
     if (albumIndex == null) {
       ArtworkImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(thumbnailUrl?.resize(544, 544))
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+        model = rememberArtworkRequest(thumbnailUrl),
         contentDescription = null,
         contentScale = if (cropAlbumArt || forceCrop) ContentScale.Crop else ContentScale.Fit,
         modifier = Modifier.fillMaxWidth(),
@@ -1439,13 +1419,7 @@ fun LocalThumbnail(
     modifier = modifier.aspectRatio(thumbnailRatio).clip(shape)
   ) {
     ArtworkImage(
-      model =
-        ImageRequest.Builder(LocalContext.current)
-          .data(thumbnailUrl)
-          .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-          .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-          .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-          .build(),
+      model = rememberArtworkRequest(thumbnailUrl, width = null),
       contentDescription = null,
       contentScale = if (cropAlbumArt || forceCrop) ContentScale.Crop else ContentScale.Fit,
       modifier = Modifier.fillMaxSize()
@@ -1535,38 +1509,46 @@ fun PlaylistThumbnail(
       }
     1 ->
       ArtworkImage(
-        model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(thumbnails[0].resize(544, 544))
-            .apply {}
-            .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-            .build(),
+        model = rememberArtworkRequest(thumbnails[0]),
         contentDescription = null,
         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
         modifier = Modifier.size(size),
         shape = shape
       )
-    else ->
+    else -> {
+      // The four tiles are requested once for the whole mosaic rather than once per tile, so
+      // the request objects stay stable while the row scrolls.
+      val topLeft = rememberArtworkRequest(thumbnails.getOrNull(0))
+      val topRight = rememberArtworkRequest(thumbnails.getOrNull(1))
+      val bottomLeft = rememberArtworkRequest(thumbnails.getOrNull(2))
+      val bottomRight = rememberArtworkRequest(thumbnails.getOrNull(3))
       Box(modifier = Modifier.size(size).clip(shape)) {
-        listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
-          .fastForEachIndexed { index, alignment ->
-            ArtworkImage(
-              model =
-                ImageRequest.Builder(LocalContext.current)
-                  .data(thumbnails.getOrNull(index)?.resize(544, 544))
-                  .apply {}
-                  .memoryCachePolicy(coil3.request.CachePolicy.ENABLED)
-                  .diskCachePolicy(coil3.request.CachePolicy.ENABLED)
-                  .networkCachePolicy(coil3.request.CachePolicy.ENABLED)
-                  .build(),
-              contentDescription = null,
-              contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-              modifier = Modifier.align(alignment).size(size / 2)
-            )
-          }
+        ArtworkImage(
+          model = topLeft,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.TopStart).size(size / 2)
+        )
+        ArtworkImage(
+          model = topRight,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.TopEnd).size(size / 2)
+        )
+        ArtworkImage(
+          model = bottomLeft,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.BottomStart).size(size / 2)
+        )
+        ArtworkImage(
+          model = bottomRight,
+          contentDescription = null,
+          contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+          modifier = Modifier.align(Alignment.BottomEnd).size(size / 2)
+        )
       }
+    }
   }
 }
 

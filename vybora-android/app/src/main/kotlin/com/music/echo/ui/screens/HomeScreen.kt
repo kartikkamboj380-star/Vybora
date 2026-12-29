@@ -77,7 +77,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -88,8 +87,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.music.echo.utils.hapticScrollEdge
 import com.music.innertube.YouTube
@@ -135,6 +132,7 @@ import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.LocalMenuState
 import echo.music.iad1tya.ui.component.NavigationTitle
 import echo.music.iad1tya.ui.component.podcastHome
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.ui.component.rememberEpisodesInProgress
 import echo.music.iad1tya.ui.component.RandomizeGridItem
 import echo.music.iad1tya.ui.component.SongGridItem
@@ -470,10 +468,7 @@ fun DailyDiscoverCard(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       ArtworkImage(
         model =
-          ImageRequest.Builder(LocalContext.current)
-            .data(dailyDiscover.recommendation.thumbnail?.resize(1200, 1200))
-            .crossfade(true)
-            .build(),
+          rememberArtworkRequest(dailyDiscover.recommendation.thumbnail, width = 1200, crossfade = true),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize()
@@ -1314,10 +1309,11 @@ fun HomeScreen(
                       ) {
                         ArtworkImage(
                           model =
-                            ImageRequest.Builder(LocalContext.current)
-                              .data(localSong?.thumbnailUrl ?: song.thumbnailUrl)
-                              .crossfade(true)
-                              .build(),
+                            rememberArtworkRequest(
+                              localSong?.thumbnailUrl ?: song.thumbnailUrl,
+                              width = null,
+                              crossfade = true
+                            ),
                           contentDescription = null,
                           contentScale = ContentScale.Crop,
                           modifier = Modifier.fillMaxSize()
@@ -1518,14 +1514,10 @@ fun HomeScreen(
                       title = accountName,
                       thumbnail = {
                         if (url != null) {
+                          val avatarRequest =
+                            rememberArtworkRequest(url, width = null)
                           ArtworkImage(
-                            model =
-                              ImageRequest.Builder(LocalContext.current)
-                                .data(url)
-                                .diskCachePolicy(CachePolicy.ENABLED)
-                                .diskCacheKey(url)
-                                .crossfade(false)
-                                .build(),
+                            model = avatarRequest,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             missingIcon = R.drawable.person,

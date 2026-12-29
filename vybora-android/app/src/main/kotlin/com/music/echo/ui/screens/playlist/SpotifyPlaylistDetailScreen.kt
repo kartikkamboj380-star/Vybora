@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil3.request.ImageRequest
 import com.music.innertube.models.WatchEndpoint
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
@@ -84,6 +83,7 @@ import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.ui.component.ListItem
 import echo.music.iad1tya.ui.component.OnlineBlur
 import echo.music.iad1tya.ui.component.PlayingIndicator
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.utils.joinByBullet
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.makeTimeString
@@ -437,7 +437,7 @@ private fun SpotifyPlaylistHeader(
         contentAlignment = Alignment.Center,
       ) {
         ArtworkImage(
-          model = ImageRequest.Builder(LocalContext.current).data(coverUrl).build(),
+          model = rememberArtworkRequest(coverUrl, width = null),
           contentDescription = title,
           modifier = Modifier
             .then(

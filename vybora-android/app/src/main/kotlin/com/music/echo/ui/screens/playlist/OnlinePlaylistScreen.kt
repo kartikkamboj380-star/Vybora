@@ -69,6 +69,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -76,7 +77,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -106,7 +106,6 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import coil3.request.ImageRequest
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.PlaylistItem
@@ -685,7 +684,7 @@ private fun OnlinePlaylistHeader(
         contentAlignment = Alignment.Center
       ) {
         ArtworkImage(
-          model = ImageRequest.Builder(LocalContext.current).data(playlist.thumbnail).build(),
+          model = rememberArtworkRequest(playlist.thumbnail, width = null),
           contentDescription = null,
           modifier =
             Modifier.then(

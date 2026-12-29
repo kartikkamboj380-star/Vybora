@@ -23,16 +23,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.valentinilk.shimmer.shimmer
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
-import echo.music.iad1tya.ui.component.ArtworkImage
-import echo.music.iad1tya.ui.component.ArtworkLoadingStyle
-import echo.music.iad1tya.ui.component.ArtworkPlaceholderStyle
+import echo.music.iad1tya.ui.utils.resize
 
 /**
  * How the tile looks while the picture is still on its way.
@@ -159,6 +160,37 @@ fun ArtworkImage(
  * inside reads as artwork that is not there yet.
  */
 private val ArtworkGlyphInset = 12.dp
+
+/**
+ * The image request for a piece of artwork, remembered per URL.
+ *
+ * Every artwork call site used to build its `ImageRequest` inline, which means a fresh request
+ * object was allocated every time the row recomposed - once per scroll frame for a list, and
+ * once per playback tick for the player. Depending on how the image loader compares requests,
+ * that also means the picture is asked for again instead of being served from the cache.
+ *
+ * Remembering the request per URL keeps the object stable for as long as the picture does.
+ */
+@Composable
+fun rememberArtworkRequest(
+  url: String?,
+  width: Int? = 544,
+  height: Int? = width,
+  crossfade: Boolean = false,
+): ImageRequest? {
+  val context = LocalContext.current
+  return remember(url, width, height, crossfade) {
+    url?.let {
+      ImageRequest.Builder(context)
+        .data(if (width == null) it else it.resize(width, height))
+        .memoryCachePolicy(CachePolicy.ENABLED)
+        .diskCachePolicy(CachePolicy.ENABLED)
+        .networkCachePolicy(CachePolicy.ENABLED)
+        .crossfade(crossfade)
+        .build()
+    }
+  }
+}
 
 /** Which of the three artwork states the tile is currently in. */
 private enum class ArtworkState {

@@ -1734,9 +1734,8 @@ fun BottomSheetPlayer(
             transitionSpec = {
               // The new title rises as the old one leaves, so a song change reads as a change
               // rather than as the text flickering in place.
-              (slideInVertically(animationSpec = tween(260)) { it / 4 } + fadeIn(tween(220)))
-                togetherWith
-                (slideOutVertically(animationSpec = tween(220)) { -it / 4 } + fadeOut(tween(160)))
+              (fadeIn(tween(220)) + slideInVertically { it / 4 })
+                .togetherWith(fadeOut(tween(160)) + slideOutVertically { -it / 4 })
             },
             label = "",
           ) { title ->

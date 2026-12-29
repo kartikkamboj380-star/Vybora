@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -193,7 +194,7 @@ fun YouTubeSongMenu(
         Row(
           verticalAlignment = Alignment.CenterVertically,
           modifier =
-            Modifier.height(ListItemHeight)
+            Modifier.heightIn(min = ListItemHeight)
               .clickable {
                 navController.navigate("artist/${artist.id}")
                 showSelectArtistDialog = false
@@ -205,7 +206,7 @@ fun YouTubeSongMenu(
             contentAlignment = Alignment.CenterStart,
             modifier =
               Modifier.fillParentMaxWidth()
-                .height(ListItemHeight)
+                .heightIn(min = ListItemHeight)
                 .clickable {
                   navController.navigate("artist/${artist.id}")
                   showSelectArtistDialog = false

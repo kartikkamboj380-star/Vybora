@@ -364,6 +364,7 @@ fun Queue(
             onClick = { state.expandSoft() },
             isActive = false,
             shape = queueShape,
+            contentDescription = stringResource(R.string.queue),
             modifier = Modifier.size(buttonSize),
             textButtonColor = textButtonColor,
             iconButtonColor = iconButtonColor,
@@ -374,6 +375,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.bedtime,
+            contentDescription = stringResource(R.string.sleep_timer),
             onClick = {
               if (sleepTimerEnabled) {
                 playerConnection.service.sleepTimer.clear()
@@ -395,6 +397,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.lyrics,
+            contentDescription = stringResource(R.string.lyrics),
             onClick = { onToggleLyrics() },
             isActive = showInlineLyrics,
             shape = middleShape,
@@ -409,6 +412,7 @@ fun Queue(
           if (showCommentButton) {
             PlayerQueueButton(
               icon = R.drawable.chat_msg,
+              contentDescription = stringResource(R.string.comments),
               onClick = { showCommentSheet = true },
               isActive = showCommentSheet,
               shape = middleShape,
@@ -424,6 +428,7 @@ fun Queue(
           val shuffleModeEnabledInside by playerConnection.shuffleModeEnabled.collectAsState()
           PlayerQueueButton(
             icon = R.drawable.shuffle,
+            contentDescription = stringResource(R.string.shuffle),
             onClick = { playerConnection.player.shuffleModeEnabled = !shuffleModeEnabledInside },
             isActive = shuffleModeEnabledInside,
             enabled = !isListenTogetherGuest,
@@ -443,6 +448,7 @@ fun Queue(
                 Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                 else -> R.drawable.repeat
               },
+            contentDescription = stringResource(R.string.repeat),
             onClick = { playerConnection.player.toggleRepeatMode() },
             isActive = repeatMode != Player.REPEAT_MODE_OFF,
             enabled = !isListenTogetherGuest,
@@ -459,7 +465,11 @@ fun Queue(
 
           Box(
             modifier =
-              Modifier.size(buttonSize).clip(CircleShape).background(textButtonColor).clickable {
+              Modifier
+                .size(buttonSize)
+                .clip(CircleShape)
+                .background(textButtonColor)
+                .clickable {
                 menuState.show {
                   PlayerMenu(
                     mediaMetadata = mediaMetadata,
@@ -479,7 +489,7 @@ fun Queue(
           ) {
             Icon(
               painter = painterResource(id = R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
               modifier = Modifier.size(iconSize),
               tint = iconButtonColor
             )
@@ -1451,7 +1461,8 @@ private fun PlayerQueueButton(
   iconButtonColor: Color,
   iconSize: androidx.compose.ui.unit.Dp,
   textBackgroundColor: Color,
-  playerBackground: PlayerBackgroundStyle
+  playerBackground: PlayerBackgroundStyle,
+  contentDescription: String? = null
 ) {
   val buttonModifier = Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick)
 
@@ -1501,7 +1512,7 @@ private fun PlayerQueueButton(
       val finalTint = if (enabled) baseTint else baseTint.copy(alpha = 0.5f)
       Icon(
         painter = painterResource(id = icon),
-        contentDescription = null,
+        contentDescription = contentDescription,
         modifier = Modifier.size(iconSize),
         tint = finalTint
       )

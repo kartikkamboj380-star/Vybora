@@ -91,6 +91,7 @@ import echo.music.iad1tya.constants.ThumbnailCornerRadiusKey
 import echo.music.iad1tya.echomusiccanvas.echomusicCanvasProvider
 import echo.music.iad1tya.extensions.metadata
 import echo.music.iad1tya.listentogether.RoomRole
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.utils.isLocalMediaId
 import echo.music.iad1tya.utils.rememberEnumPreference
@@ -894,13 +895,7 @@ private fun ThumbnailImage(
   Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
     var currentUrl by remember(artworkUri) { mutableStateOf(artworkUri) }
     ArtworkImage(
-      model =
-        ImageRequest.Builder(LocalContext.current)
-          .data(currentUrl)
-          .memoryCachePolicy(CachePolicy.ENABLED)
-          .diskCachePolicy(CachePolicy.ENABLED)
-          .networkCachePolicy(CachePolicy.ENABLED)
-          .build(),
+      model = rememberArtworkRequest(currentUrl, width = null),
       contentDescription = null,
       contentScale = if (cropArtwork) ContentScale.Crop else ContentScale.Fit,
       onError = {

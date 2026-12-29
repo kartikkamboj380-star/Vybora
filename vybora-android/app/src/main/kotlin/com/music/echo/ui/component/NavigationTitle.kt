@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -103,7 +103,7 @@ fun NavigationTitle(
       ) {
         Box(
           modifier =
-            Modifier.height(34.dp)
+            Modifier.heightIn(min = 34.dp)
               .clip(RoundedCornerShape(VyboraRadius.pill))
               .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f))
               .border(

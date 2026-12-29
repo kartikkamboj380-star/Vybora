@@ -30,7 +30,6 @@ import echo.music.iad1tya.db.entities.Playlist
 import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.models.toMediaMetadata
 import echo.music.iad1tya.playback.queues.ListQueue
-import echo.music.iad1tya.ui.component.ArtworkImage
 import echo.music.iad1tya.utils.EpisodeProgress
 import echo.music.iad1tya.utils.listItemShape
 

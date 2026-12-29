@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -128,6 +129,7 @@ import echo.music.iad1tya.ui.component.Icon as MIcon
 import echo.music.iad1tya.ui.component.LocalGlassEffectConfig
 import echo.music.iad1tya.ui.component.isGlassSupported
 import echo.music.iad1tya.ui.component.liquidGlass
+import echo.music.iad1tya.ui.component.rememberArtworkRequest
 import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.theme.PlayerColorExtractor
 import echo.music.iad1tya.utils.rememberEnumPreference
@@ -241,7 +243,7 @@ fun MiniPlayer(
       modifier =
         modifier
           .fillMaxWidth()
-          .height(MiniPlayerHeight)
+          .heightIn(min = MiniPlayerHeight)
           .padding(horizontal = 16.dp, vertical = 8.dp),
       contentAlignment = Alignment.Center
     ) {
@@ -396,7 +398,7 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = 340.dp)
-        .height(MiniPlayerHeight)
+        .heightIn(min = MiniPlayerHeight)
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .padding(horizontal = 12.dp)
         .let { baseModifier ->
@@ -463,7 +465,7 @@ private fun NewMiniPlayer(progressState: ProgressState, modifier: Modifier = Mod
             if (isTabletLandscape) Modifier.width(480.dp).align(Alignment.Center)
             else Modifier.fillMaxWidth()
           )
-          .height(MiniPlayerHeight)
+          .heightIn(min = MiniPlayerHeight)
           .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
           .let { m ->
             val shape = RoundedCornerShape(percent = 50)
@@ -596,7 +598,7 @@ private fun NewMiniPlayerThumbnail(
     ) {
       mediaMetadata?.let { metadata ->
         ArtworkImage(
-          model = ImageRequest.Builder(LocalContext.current).data(metadata.thumbnailUrl).build(),
+          model = rememberArtworkRequest(metadata.thumbnailUrl, width = null),
           contentDescription = null,
           contentScale = ContentScale.Crop,
           modifier = Modifier.fillMaxSize(),
@@ -744,7 +746,7 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = 340.dp)
-        .height(MiniPlayerHeight)
+        .heightIn(min = MiniPlayerHeight)
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
         .background(
@@ -947,7 +949,7 @@ private fun LegacyMiniMediaInfo(
       Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
 
       ArtworkImage(
-        model = ImageRequest.Builder(LocalContext.current).data(mediaMetadata.thumbnailUrl).build(),
+        model = rememberArtworkRequest(mediaMetadata.thumbnailUrl, width = null),
         contentDescription = null,
         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
         modifier = Modifier.fillMaxSize(),
