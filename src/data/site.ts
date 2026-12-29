@@ -14,7 +14,7 @@ export const release = {
   version: "1.4.5",
   tag: "v1.4.5",
   published: "29 December 2026",
-  size: "≈ 40 MiB",
+  size: "≈ 163 MiB",
   apkUrl: `${repoUrl}/releases/download/v1.4.5/Vybora-debug.apk`,
   checksumUrl: `${repoUrl}/releases/download/v1.4.5/Vybora-debug.apk.sha256`,
   pageUrl: `${repoUrl}/releases/latest`,
@@ -195,8 +195,8 @@ export const faqs = [
     a: "No. You can stream, search and play local files without signing in. Signing in is optional and only adds your own YouTube Music playlists, library and history.",
   },
   {
-    q: "Why is the APK around 40 MB?",
-    a: "The universal APK carries native libraries for four architectures together with the bundled decoder and DSP modules. If you build from source you can use a single-architecture flavour to shrink it.",
+    q: "Why is the APK around 163 MB?",
+    a: "The universal APK carries native libraries for four architectures together with the bundled decoder and DSP modules, and CI debug builds are not R8-minified or resource-shrunk. The previous arm release build was around 40 MiB; if you build from source you can use a single-architecture, release-minified flavour to shrink it.",
   },
   {
     q: "Which download should I pick: FOSS or GMS?",
